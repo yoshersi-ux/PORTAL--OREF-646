@@ -86,9 +86,30 @@ section{padding:30px 0 6px}
  .fl .must{display:grid;gap:6px;margin:4px 0}
  .fl .must div{background:#111;color:#fff;border-radius:8px;padding:8px 12px;font-weight:800}
  .fl .nt{font-size:14px;color:var(--mut);margin-top:10px}
+ .tick{position:relative;height:216px;overflow:hidden;background:#111}
+ .tick::before,.tick::after{content:"";position:absolute;inset-inline:0;height:26px;z-index:2;pointer-events:none}
+ .tick::before{top:0;background:linear-gradient(#111,rgba(17,17,17,0))}
+ .tick::after{bottom:0;background:linear-gradient(rgba(17,17,17,0),#111)}
+ .tickw{border:2px solid var(--red);border-radius:12px;overflow:hidden}
+ .tickh{background:var(--red);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:6px 12px}
+ .tickh span{font-weight:800;font-size:14px}.tickh small{font-size:12px;opacity:.9}
+ .tickh i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#fff;margin-inline-end:6px;animation:blink 1.2s infinite}
+ @keyframes blink{50%{opacity:.2}}
+ .roll{animation:roll var(--dur,24s) linear infinite}
+ .tick:hover .roll,.tick:focus-within .roll,.tick.hold .roll{animation-play-state:paused}
+ @keyframes roll{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+ .ti{display:block;width:100%;text-align:start;font:inherit;color:#fff;background:none;border:0;border-bottom:1px solid #2a2a2a;padding:12px 14px;cursor:pointer;min-height:72px}
+ .ti small{display:block;color:#ff7a7e;font-weight:700;font-size:13px}
+ .ti b{display:block;font-weight:800;font-size:16px;line-height:1.3}
+ .ti span{display:block;color:#bbb;font-size:14px;line-height:1.35;margin-top:2px}
+ .ti:focus-visible{outline:3px solid var(--red);outline-offset:-3px}
+ .flx{margin-top:12px}
+ .flx summary{cursor:pointer;font-weight:800;color:var(--ac);min-height:44px;display:flex;align-items:center}
+ @media (prefers-reduced-motion:reduce){.tick{height:auto;overflow:visible}.roll{animation:none}.roll .dup{display:none}}
  </style>
  <div class="sh"><span class="num">1</span><h2>מבזקים</h2><i></i></div>
- <div id="fl-list"></div>
+ <div class="tickw"><div class="tickh"><span><i></i>מבזקים רצים</span><small>לחיצה על מבזק לפירוט</small></div><div class="tick" id="tick" aria-label="מבזקים רצים"><div class="roll" id="roll"></div></div></div>
+ <details class="flx" id="flx"><summary>לפירוט המלא של המבזקים</summary><div id="fl-list"></div></details>
 </div></section>
 
 <section id="updates"><div class="w">
@@ -322,11 +343,21 @@ const FL=[
   cmd:['משקפי מגן לאורך כל המטווח, לא רק בזמן הירי.','במקצים בצמדים, גם החונך מרכיב משקפיים.','מפקד המטווח בודק לפני כל מקצה שכל מי שבקו מרכיב משקפיים.','כל פגיעה באזור העין, גם אם נראית קלה: עוצרים ומדווחים מיד לגורם רפואי.','להעביר את האירוע בתדריך הבטיחות של המטווח הקרוב.'],
   note:'עודכן לפי תחקיר ראשוני, 15.12.2026.'}
 ];
-document.getElementById('fl-list').innerHTML=FL.map(f=>`<article class="fl"><header><b>${esc(f.t)}</b><span>${esc(f.u)} · ${esc(f.d)}</span></header><div class="b">
+document.getElementById('fl-list').innerHTML=FL.map((f,i)=>`<article class="fl" id="fl${i}"><header><b>${esc(f.t)}</b><span>${esc(f.u)} · ${esc(f.d)}</span></header><div class="b">
 <h4>מה קרה</h4><p>${f.what.map(esc).join(' ')}</p>
 <h4>מסקנות ראשוניות</h4><div class="must">${f.must.map(x=>`<div>${esc(x)}</div>`).join('')}</div>
 <h4>דגשים למפקדים</h4><ul class="dg">${f.cmd.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
 ${f.note?`<p class="nt">${esc(f.note)}</p>`:''}</div></article>`).join('');
+{const item=(f,i)=>`<button class="ti" data-i="${i}"><small>${esc(f.d)} · ${esc(f.u)}</small><b>${esc(f.t)}</b><span>${esc(f.must[0])}</span></button>`;
+ const one=FL.map(item).join('');
+ const roll=document.getElementById('roll');
+ roll.innerHTML=one+`<div class="dup" aria-hidden="true">${one}</div>`;
+ roll.style.setProperty('--dur',Math.max(12,FL.length*8)+'s');
+ const tick=document.getElementById('tick');
+ tick.addEventListener('touchstart',()=>tick.classList.add('hold'),{passive:true});
+ tick.addEventListener('touchend',()=>setTimeout(()=>tick.classList.remove('hold'),2500));
+ roll.addEventListener('click',e=>{const b=e.target.closest('.ti');if(!b)return;const d=document.getElementById('flx');d.open=true;const a=document.getElementById('fl'+b.dataset.i);if(a)a.scrollIntoView({block:'start'});});
+}
 const tiles=a=>a.map(t=>`<div class="ztile"><h3>${esc(t[0])}</h3><p>${esc(t[1])}</p></div>`).join('');
 document.getElementById('zero-g').innerHTML=tiles(Z);
 document.getElementById('win-g').innerHTML=tiles(V);
