@@ -57,7 +57,7 @@ nav .scroll a:focus-visible,nav .scroll a.on{background:#3a3a3a;color:#fff;outli
 html{scroll-padding-top:112px}
 </style>
 <nav aria-label="ניווט">
- <div class="main"><a href="#home" data-v="home">דף הבית</a><a href="#sector" data-v="sector">בטיחות בגזרה</a><a href="#docs" data-v="docs">פורמטים ותורה</a></div>
+ <div class="main"><a href="#home" data-v="home">דף הבית</a><a href="#sector" data-v="sector">בטיחות בגזרה</a><a href="#docs" data-v="docs">פורמטים ותורה</a><a href="#videos" data-v="videos">סרטונים</a></div>
  <div class="scroll" id="sub"></div>
 </nav>
 
@@ -195,10 +195,11 @@ footer b{color:#fff;font-weight:900;font-size:18px}
 @media(max-width:640px){.vid{grid-template-columns:1fr}.vid video{max-width:340px;margin:0 auto}}
 </style>
 <section id="video"><div class="w">
- <div class="sh"><span class="num">2</span><h2>סרטון בטיחות</h2><i></i></div>
+ <div class="sh"><span class="num">2</span><h2>סרטון היום</h2><i></i></div>
+ <p class="lead" style="margin-top:-8px">סרטון בטיחות אחר בכל יום.</p>
  <div class="vid">
-  <video controls playsinline preload="metadata" poster="files/winter-outpost-safety-poster.jpg"><source src="files/winter-outpost-safety.mp4" type="video/mp4"></video>
-  <div>
+  <video id="vd-v" controls playsinline preload="metadata" poster="files/winter-outpost-safety-poster.jpg"><source src="files/winter-outpost-safety.mp4" type="video/mp4"></video>
+  <div id="vd-t">
    <h3>חורף במוצב: חשמל וחימום, לבוש חם וקור קיצוני</h3>
    <p class="lead" style="margin:0">דקה אחת לכל לוחם. מעבירים בשעת הבטיחות ומפיצים בקבוצות הפלוגה.</p>
    <ul class="dg">
@@ -211,6 +212,27 @@ footer b{color:#fff;font-weight:900;font-size:18px}
   </div>
  </div>
 </div></section>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+const VIDS=[
+ {src:'files/winter-outpost-safety.mp4',poster:'files/winter-outpost-safety-poster.jpg',dl:'646 בטיחות חורף במוצב.mp4',size:'5.6MB',len:'1 דקה',
+  h:'חורף במוצב: חשמל וחימום, לבוש חם וקור קיצוני',lead:'דקה אחת לכל לוחם. מעבירים בשעת הבטיחות ומפיצים בקבוצות הפלוגה.',
+  li:['חימום רק בתנור חשמלי מאושר. בלי גז, פחמים או אש בחלל סגור.','בלי מפצל על מפצל. גנרטור רק מחוץ למבנה.','לבוש בשכבות, גרביים יבשות ועבודה בזוגות.','סימני פגיעת קור, ומה עושים: מיד לחובש ולרופא הגדודי.']},
+ {src:'files/weapon-safety-m4.mp4',poster:'files/weapon-safety-m4-poster.jpg',dl:'646 בטיחות בנשק M4.mp4',size:'3.2MB',len:'41 שניות',
+  h:'בטיחות בנשק M4: מק-פורק, מחסנית בהכנס ו-10 הדיברות',lead:'40 שניות לכל לוחם. מעבירים בשעת הבטיחות ומפיצים בקבוצות הפלוגה.',
+  li:['מק-פורק: אין כדור בבית הבליעה – בודקים בעיניים, כל פעם.','מחסנית בהכנס: המחסנית בנשק, בלי כדור בבית הבליעה. דריכה רק לפי פקודה.','כל נשק נחשב טעון, והקנה תמיד לכיוון בטוח.','אצבע מחוץ לשמורת ההדק – עד ההחלטה לירות.']}
+];
+const d=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Jerusalem'}));
+const day=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
+const v=VIDS[day%VIDS.length];
+const vi=day%VIDS.length;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dlb=v=>`<a class="btn" href="${v.src}" download="${esc(v.dl)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>הורדה (${v.size})</a>`;
+{const el=document.getElementById('vd-v');el.poster=v.poster;el.querySelector('source').src=v.src;el.load();
+ document.getElementById('vd-t').innerHTML=`<h3>${esc(v.h)}</h3><p class="lead" style="margin:0">${esc(v.lead)}</p><ul class="dg">${v.li.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="acts">${dlb(v)}<a class="btn o" href="#videos">לכל הסרטונים</a></div>`;}
+document.getElementById('vlib').innerHTML=VIDS.map((x,k)=>`<article class="vc"><video controls playsinline preload="none" poster="${x.poster}"><source src="${x.src}" type="video/mp4"></video><div class="in">${k===vi?'<span class="today">סרטון היום</span>':''}<h3>${esc(x.h)}</h3><p class="meta">${esc(x.len)}</p><div class="acts">${dlb(x)}</div></div></article>`).join('');
+});
+</script>
 
 <section id="weather"><div class="w">
  <div class="sh"><span class="num">3</span><h2>מזג אוויר לשבוע הקרוב</h2><i></i></div>
@@ -389,6 +411,22 @@ ol.toc span{font-size:13px;color:var(--mut);white-space:nowrap}
  </article>
  <h3 class="grp">פורמטים</h3>
  <div class="blank">פורמטים להורדה יתווספו כאן.</div>
+</div></section>
+</div>
+<div class="view" id="videos" data-view="videos" hidden>
+<style>
+.vlib{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.vc{border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:var(--card)}
+.vc video{display:block;width:100%;aspect-ratio:9/16;background:#111}
+.vc .in{padding:12px 14px}
+.vc h3{font-weight:900;font-size:18px;line-height:1.25;margin-bottom:4px}
+.vc .meta{font-size:14px;color:var(--mut)}
+.vc .today{display:inline-block;background:var(--red);color:#fff;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:800;margin-bottom:6px}
+</style>
+<section id="videos-list"><div class="w">
+ <div class="sh"><span class="num">1</span><h2>ספריית סרטונים</h2><i></i></div>
+ <p class="lead">כל סרטוני הבטיחות של החטיבה. בדף הבית מוצג בכל יום סרטון אחר מהרשימה.</p>
+ <div class="vlib" id="vlib"></div>
 </div></section>
 </div>
 </main>
