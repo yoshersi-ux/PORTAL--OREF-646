@@ -187,8 +187,33 @@ footer b{color:#fff;font-weight:900;font-size:18px}
  <details class="flx" id="flx"><summary>לפירוט המלא של המבזקים</summary><div id="fl-list"></div></details>
 </div></section>
 
+<style>
+.vid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;align-items:center}
+.vid video{width:100%;aspect-ratio:9/16;background:#111;border-radius:14px;border:3px solid var(--red);display:block}
+.vid h3{font-weight:900;font-size:22px;line-height:1.25;margin-bottom:6px}
+.vid ul{margin-top:10px}
+@media(max-width:640px){.vid{grid-template-columns:1fr}.vid video{max-width:340px;margin:0 auto}}
+</style>
+<section id="video"><div class="w">
+ <div class="sh"><span class="num">2</span><h2>סרטון בטיחות</h2><i></i></div>
+ <div class="vid">
+  <video controls playsinline preload="metadata" poster="files/winter-outpost-safety-poster.jpg"><source src="files/winter-outpost-safety.mp4" type="video/mp4"></video>
+  <div>
+   <h3>חורף במוצב: חשמל וחימום, לבוש חם וקור קיצוני</h3>
+   <p class="lead" style="margin:0">דקה אחת לכל לוחם. מעבירים בשעת הבטיחות ומפיצים בקבוצות הפלוגה.</p>
+   <ul class="dg">
+    <li>חימום רק בתנור חשמלי מאושר. בלי גז, פחמים או אש בחלל סגור.</li>
+    <li>בלי מפצל על מפצל. גנרטור רק מחוץ למבנה.</li>
+    <li>לבוש בשכבות, גרביים יבשות ועבודה בזוגות.</li>
+    <li>סימני פגיעת קור, ומה עושים: מיד לחובש ולרופא הגדודי.</li>
+   </ul>
+   <div class="acts"><a class="btn" href="files/winter-outpost-safety.mp4" download="646 בטיחות חורף במוצב.mp4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>הורדת הסרטון (5.6MB)</a></div>
+  </div>
+ </div>
+</div></section>
+
 <section id="weather"><div class="w">
- <div class="sh"><span class="num">2</span><h2>מזג אוויר לשבוע הקרוב</h2><i></i></div>
+ <div class="sh"><span class="num">3</span><h2>מזג אוויר לשבוע הקרוב</h2><i></i></div>
  <p class="lead" id="wx-lead">תחזית לגליל העליון, גזרת אוגדה 91. מתעדכנת אוטומטית בכל כניסה לדף.</p>
  <div class="wx" id="wx"></div>
  <p class="src" id="wx-src">טוען תחזית… · תחזית רשמית: <a href="https://ims.gov.il/he/forecast">השירות המטאורולוגי (ims.gov.il)</a></p>
@@ -199,7 +224,7 @@ footer b{color:#fff;font-weight:900;font-size:18px}
 </div></section>
 
 <section id="stats"><div class="w">
- <div class="sh"><span class="num">3</span><h2>אירועי בטיחות במספרים</h2><i></i></div>
+ <div class="sh"><span class="num">4</span><h2>אירועי בטיחות במספרים</h2><i></i></div>
  <p class="lead">כל האירועים שמתועדים בפורטל בדצמבר 2026: מבזקי החטיבה ומבזקון הבטיחות של הגזרה הצפונית. המספרים מתעדכנים לבד עם כל מבזק חדש.</p>
  <div class="kpi" id="kpi"></div>
  <div class="two" style="margin-top:14px">
@@ -210,14 +235,15 @@ footer b{color:#fff;font-weight:900;font-size:18px}
 </div></section>
 
 <section id="contacts"><div class="w">
- <div class="sh"><span class="num">4</span><h2>טלפונים לחירום</h2><i></i></div>
+ <div class="sh"><span class="num">5</span><h2>טלפונים לחירום</h2><i></i></div>
  <div class="em">
   <div><b>101</b><span>מד"א</span></div>
   <div><b>100</b><span>משטרה</span></div>
   <div><b>102</b><span>כבאות והצלה</span></div>
   <div><b>104</b><span>פיקוד העורף</span></div>
  </div>
- <div class="blank">קצין בטיחות חטיבתי: ____________ · חמ"ל חטיבתי: ____________ (להשלמה)</div>
+ <div class="blank" style="border-style:solid;color:var(--ink)"><b>קצין בטיחות חטיבתי:</b> יושר סירמקש</div>
+ <div class="blank">חמ"ל חטיבתי: ____________ (להשלמה)</div>
 </div></section>
 </div>
 <div class="view" id="sector" data-view="sector" hidden>
@@ -366,7 +392,7 @@ ol.toc span{font-size:13px;color:var(--mut);white-space:nowrap}
 </div></section>
 </div>
 </main>
-<footer><div class="w"><b>בטיחות מתחילה בך!</b><span>חטיבה 646 · קצין בטיחות · עודכן 18.12.2026</span></div></footer>
+<footer><div class="w"><b>בטיחות מתחילה בך!</b><span>חטיבה 646 · קצין בטיחות חטיבתי: יושר סירמקש · עודכן 18.12.2026</span></div></footer>
 
 <script>
 {
