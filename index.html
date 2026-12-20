@@ -161,16 +161,16 @@ footer b{color:#fff;font-weight:900;font-size:18px}
  .fl .must{display:grid;gap:6px;margin:4px 0}
  .fl .must div{background:#111;color:#fff;border-radius:8px;padding:8px 12px;font-weight:800}
  .fl .nt{font-size:14px;color:var(--mut);margin-top:10px}
- .tick{position:relative;height:216px;overflow:hidden;background:#111}
- .tick::before,.tick::after{content:"";position:absolute;inset-inline:0;height:26px;z-index:2;pointer-events:none}
- .tick::before{top:0;background:linear-gradient(#111,rgba(17,17,17,0))}
- .tick::after{bottom:0;background:linear-gradient(rgba(17,17,17,0),#111)}
+ .tick{position:relative;height:216px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;background:#111}.tick::-webkit-scrollbar{display:none}
+ .tick::before,.tick::after{content:"";position:sticky;display:block;height:26px;z-index:2;pointer-events:none}
+ .tick::before{top:0;margin-bottom:-26px;background:linear-gradient(#111,rgba(17,17,17,0))}
+ .tick::after{bottom:0;margin-top:-26px;background:linear-gradient(rgba(17,17,17,0),#111)}
  .tickw{border:2px solid var(--red);border-radius:12px;overflow:hidden}
  .tickh{background:var(--red);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:6px 12px}
  .tickh span{font-weight:800;font-size:14px}.tickh small{font-size:12px;opacity:.9}
  .tickh i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#fff;margin-inline-end:6px;animation:blink 1.2s infinite}
  @keyframes blink{50%{opacity:.2}}
- .roll{animation:roll var(--dur,24s) linear infinite}
+ .roll{}
  .tick:hover .roll,.tick:focus-within .roll,.tick.hold .roll{animation-play-state:paused}
  @keyframes roll{from{transform:translateY(0)}to{transform:translateY(-50%)}}
  .ti{display:block;width:100%;text-align:start;font:inherit;color:#fff;background:none;border:0;border-bottom:1px solid #2a2a2a;padding:12px 14px;cursor:pointer;min-height:72px}
@@ -530,8 +530,14 @@ ${f.note?`<p class="nt">${esc(f.note)}</p>`:''}</div></article>`).join('');
  roll.innerHTML=one+`<div class="dup" aria-hidden="true">${one}</div>`;
  roll.style.setProperty('--dur',Math.max(12,FL.length*8)+'s');
  const tick=document.getElementById('tick');
- tick.addEventListener('touchstart',()=>tick.classList.add('hold'),{passive:true});
- tick.addEventListener('touchend',()=>setTimeout(()=>tick.classList.remove('hold'),2500));
+ let hold=0,pos=0,last=0;const stop=()=>{hold=Infinity};const go=()=>{hold=performance.now()+3000};
+ ['touchstart','pointerdown','wheel'].forEach(t=>tick.addEventListener(t,()=>{stop();if(t==='wheel')go()},{passive:true}));
+ ['touchend','pointerup','mouseleave'].forEach(t=>tick.addEventListener(t,go,{passive:true}));
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const step=now=>{const dt=last?Math.min(now-last,100)/1000:0;last=now;const half=roll.scrollHeight/2;
+  if(half>tick.clientHeight){if(now<hold){pos=tick.scrollTop}else if(!reduce){pos+=half/Math.max(12,FL.length*8)*dt}
+   if(pos>=half)pos-=half;if(pos<0)pos+=half;if(Math.abs(tick.scrollTop-pos)>=1||now>=hold)tick.scrollTop=pos}
+  requestAnimationFrame(step)};requestAnimationFrame(step);
  roll.addEventListener('click',e=>{const b=e.target.closest('.ti');if(!b)return;const d=document.getElementById('flx');d.open=true;const a=document.getElementById('fl'+b.dataset.i);if(a)a.scrollIntoView({block:'start'});});
 }
 
