@@ -259,11 +259,11 @@ document.getElementById('vlib').innerHTML=VIDS.map((x,k)=>`<article class="vc"><
 
 <section id="stats"><div class="w">
  <div class="sh"><span class="num">4</span><h2>אירועי בטיחות במספרים</h2><i></i></div>
- <p class="lead">כל האירועים שמתועדים בפורטל בדצמבר 2026: מבזקי החטיבה ומבזקון הבטיחות של הגזרה הצפונית. המספרים מתעדכנים לבד עם כל מבזק חדש.</p>
+ <p class="lead">כל אירועי החטיבה שמתועדים בפורטל בדצמבר 2026. המספרים מתעדכנים לבד עם כל מבזק חדש.</p>
  <div class="kpi" id="kpi"></div>
  <div class="two" style="margin-top:14px">
   <div class="box"><h3>לפי תחום</h3><div class="bars" id="by-cat"></div></div>
-  <div class="box"><h3>לפי מקור</h3><div class="bars" id="by-src"></div></div>
+  <div class="box"><h3>לפי יחידה</h3><div class="bars" id="by-src"></div></div>
  </div>
  <p class="src">נספרים אירועים שדווחו במבזקים ובעדכוני הבטיחות בפורטל בלבד, לא מאגר האירועים הרשמי.</p>
 </div></section>
@@ -675,7 +675,7 @@ const WK=[
 ];
 {
  const SRC_WK='גזרה צפונית (מבזקון שבועי)';
- const EV=FL.map(f=>({c:f.c,s:f.u,d:f.d})).concat(WK.map(w=>({c:w.c,s:SRC_WK})));
+ const EV=FL.map(f=>({c:f.c,s:f.u.replace(/\s*\(.*\)/,''),d:f.d}));
  const cnt=k=>{const m=new Map();for(const e of EV)m.set(e[k],(m.get(e[k])||0)+1);return [...m].sort((a,b)=>b[1]-a[1])};
  const pd=x=>{const [d,m,y]=x.split('.').map(Number);return new Date(y,m-1,d)};
  const last=Math.max(...FL.map(f=>pd(f.d)));
