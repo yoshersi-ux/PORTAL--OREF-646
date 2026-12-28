@@ -699,10 +699,10 @@ html,body{height:100%;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-
 .tlbl{background:rgba(255,255,255,.85);border:0;box-shadow:none;font-size:11px;font-weight:700;color:#333;padding:0 3px}.tlbl.big{font-size:12.5px;font-weight:900;color:#141414}.tlbl:before{display:none}
 </style></head><body>
 <div id="map"></div>
-<div class="top"><div><h1>מפת צירים חיה · גזרה צפון</h1><small>לוחצים על ציר כדי לראות את המורכבות שלו</small></div><span class="cls">בלמ"ס</span></div>
+<div class="top"><div><h1>מפת צירים חיה · גזרה צפון</h1><small>הצירים בין היישובים · לוחצים על ציר לפרטים</small></div><span class="cls">בלמ"ס</span></div>
 <div class="wx" id="wx"><span class="dot"></span><span id="wxt">בודק מזג אוויר בצירים…</span></div>
 <div class="leg"><div><i style="background:#D7191C"></i>מסוכן</div><div><i style="background:#F28C1B"></i>מסוכן יחסית</div><div><i style="background:#2E9E44"></i>בטוח יחסית</div></div>
-<div class="mode"><button id="mb1" class="on">גזרה</button><button id="mb2">בין היישובים</button></div>
+<div class="mode" style="display:none"><button id="mb1">גזרה</button><button id="mb2" class="on">בין היישובים</button></div>
 <button class="btn" id="lb">רשימת צירים</button>
 <a class="btn wz" id="wz" href="https://www.waze.com/ul?ll=33.10,35.45&zoom=12" target="_blank" rel="noopener">🚗 תנועה חיה ב-Waze</a>
 <div class="sheet" id="sh"><button class="x" id="cx" aria-label="סגירה">×</button><div id="sc"></div></div>
@@ -813,6 +813,8 @@ load();setInterval(()=>{if(MODE=='macro')load()},10*60*1000);
 const PL={'מתת':[33.04028,35.35472],'דובב':[33.05222,35.40750],'יראון':[33.07694,35.45500],'אביבים':[33.08917,35.47194],'מלכיה':[33.09833,35.51111],'רמות נפתלי':[33.10167,35.55333],'יפתח':[33.12778,35.55167],'מנרה':[33.19583,35.54444],'מרגליות':[33.21444,35.54472],'משגב עם':[33.24778,35.54833],'סאסא':[33.02694,35.39444],'כרם בן זמרה':[33.03833,35.46861],"ג'יש":[33.02611,35.44528],'דלתון':[33.01611,35.48750],'עלמה':[33.05111,35.50000],'חורפיש':[33.01778,35.34611],'אלקוש':[33.03333,35.32278],'צפת':[32.965,35.496],'קריית שמונה':[33.208,35.571]};
 const ED=[['מתת','דובב'],['דובב','יראון'],['יראון','אביבים'],['אביבים','מלכיה'],['מלכיה','רמות נפתלי'],['רמות נפתלי','יפתח'],['יפתח','מנרה'],['מנרה','מרגליות'],['מרגליות','משגב עם'],['אלקוש','מתת'],['חורפיש','סאסא'],['סאסא','דובב'],['סאסא',"ג'יש"],["ג'יש",'כרם בן זמרה'],['כרם בן זמרה','דלתון'],['דלתון','עלמה'],['עלמה','מלכיה'],['דלתון','צפת'],['רמות נפתלי','קריית שמונה'],['מנרה','קריית שמונה']];
 const VIL=Object.entries(PL).map(([n,c])=>[n,c[0],c[1]]);const VV=k=>[k,PL[k][0],PL[k][1]];
+const FH=[{p:[33.0825,35.4605],t:'עיקול חד ומסוכן בכביש 899 בין יראון לאביבים',d:'דיווח מהשטח, 28.12.2026. מאטים הרבה לפני העיקול, בלי עקיפות.'}];
+const FL2=L.layerGroup();FH.forEach(h=>L.marker(h.p,{zIndexOffset:1000,icon:L.divIcon({className:'hz fh',html:'<b style="background:#D7191C;width:30px;height:30px;font-size:16px">!</b>',iconSize:[30,30],iconAnchor:[15,15]})}).addTo(FL2).bindPopup(`<div dir="rtl"><b>⚠️ ${esc(h.t)}</b><br>${esc(h.d)}</div>`));FL2.addTo(map);
 const MK='micro_v3_';let MODE='macro';const MS=[];const ML=L.layerGroup();const HL=L.layerGroup();const VL=L.layerGroup();
 VIL.forEach(v=>{L.circleMarker([v[1],v[2]],{radius:6,color:'#141414',weight:2.5,fillColor:'#fff',fillOpacity:1,interactive:false,pane:'markerPane'}).addTo(VL);
  L.tooltip({permanent:true,direction:'top',offset:[0,-8],className:'tlbl big'}).setLatLng([v[1],v[2]]).setContent(v[0]).addTo(VL)});
@@ -826,7 +828,8 @@ const sleep=t=>new Promise(r=>setTimeout(r,t));
 async function fjr(u,ms){for(let k=0;k<3;k++){try{return await fj(u,ms)}catch(e){if(k==2)throw e;await sleep(1500*(k+1))}}}
 async function fj(u,ms){const ac=new AbortController();const t=setTimeout(()=>ac.abort(),ms||15000);try{const r=await fetch(u,{signal:ac.signal});if(!r.ok)throw 0;return await r.json()}finally{clearTimeout(t)}}
 async function route(a,b){const k=a[0]+'_'+b[0];let c=cget(k);if(c)return c;
- const j=await fjr(`https://router.project-osrm.org/route/v1/driving/${a[2]},${a[1]};${b[2]},${b[1]}?overview=full&geometries=geojson&steps=true`);
+ const q=`${a[2]},${a[1]};${b[2]},${b[1]}?overview=full&geometries=geojson&steps=true`;const SRV=['https://router.project-osrm.org/route/v1/driving/','https://routing.openstreetmap.de/routed-car/route/v1/driving/'];let j=null,er=null;
+ for(let k=0;k<4&&!j;k++){try{j=await fj(SRV[k%2]+q,15000);if(!j.routes||!j.routes.length){j=null;throw 0}}catch(e){er=e;await sleep(2000*(k+1))}}if(!j)throw er;
  const r=j.routes[0];const names=[];(r.legs||[]).forEach(l=>(l.steps||[]).forEach(s=>{const n=s.ref?('כביש '+s.ref.split(';')[0]):(s.name||'');if(n&&!names.includes(n)&&names.length<5)names.push(n)}));
  const pts=r.geometry.coordinates.map(c=>[c[1],c[0]]);const rs=resample(pts,30);
  const el=[];for(let i=0;i<rs.length;i+=100){const ch=rs.slice(i,i+100);const e=await fjr('https://api.open-meteo.com/v1/elevation?latitude='+ch.map(p=>p[0].toFixed(5)).join(',')+'&longitude='+ch.map(p=>p[1].toFixed(5)).join(','));el.push(...e.elevation)}
@@ -855,20 +858,21 @@ function showM(s){let h=`<h2>${esc(s.a[0])} ↔ ${esc(s.b[0])}</h2>${chip(s.cur)
  if(s.hz.length)h+=`<h3>נקודות תורפה בקטע</h3><ul>${s.hz.sort((x,y)=>y.lv-x.lv).map(x=>`<li>${x.lv==2?'🔴':'🟠'} ${esc(hzText(s,x))}</li>`).join('')}</ul>`;
  h+=`<p class="src">התוואי מ-OpenStreetMap, הגבהים ממודל גובה (Open-Meteo). העיקולים והשיפועים מחושבים אוטומטית ועלולים לפספס או להגזים – לא מחליף היכרות עם השטח ותיק הנת"בים.</p>`;
  sc.innerHTML=h;sh.classList.add('on');if(s.line)map.fitBounds(s.line.getBounds(),{paddingTopLeft:[20,150],paddingBottomRight:[20,innerHeight*0.45]})}
-function drawM(s){if(s.fail){s.line=L.polyline([[s.a[1],s.a[2]],[s.b[1],s.b[2]]],{color:'#777',weight:4,dashArray:'6 8'}).addTo(ML).on('click',()=>showM(s));return}
+function drawM(s){s.drawn=1;if(s.fail){s.line=L.polyline([[s.a[1],s.a[2]],[s.b[1],s.b[2]]],{color:'#777',weight:4,dashArray:'6 8'}).addTo(ML).on('click',()=>showM(s));return}
  L.polyline(s.pts,{color:'#141414',weight:10,opacity:.85,lineCap:'round',lineJoin:'round'}).addTo(ML);
  s.line=L.polyline(s.pts,{color:COL[s.cur],weight:6,lineCap:'round',lineJoin:'round'}).addTo(ML).on('click',()=>showM(s));
  L.polyline(s.pts,{weight:26,opacity:0}).addTo(ML).on('click',()=>showM(s));
  s.hz.forEach(h=>{const p=s.rs[Math.min(h.i,s.rs.length-1)];L.marker(p,{icon:L.divIcon({className:'hz',html:`<b style="background:${h.lv==2?'#D7191C':'#F28C1B'}">${h.k=='c'?'↪':'⛰'}</b>`,iconSize:[24,24],iconAnchor:[12,12]})}).addTo(HL).bindPopup(`<div dir="rtl" style="font-weight:700">${esc(hzText(s,h))}</div>`)})}
 async function loadMicro(){if(MS.length)return;wxt.textContent='טוען את הצירים בין היישובים…';wx.className='wx';
- for(let i=0;i<ED.length;i++){const s={a:VV(ED[i][0]),b:VV(ED[i][1]),lvl:1,cur:1,rs2:[]};MS.push(s);const cached=!!cget(s.a[0]+'_'+s.b[0]);if(i&&!cached)await sleep(1100);
-  try{const c=await route(s.a,s.b);Object.assign(s,{pts:c.pts,rs:c.rs,el:c.el,dist:c.dist,dur:c.dur,names:c.names});analyze(s)}catch(e){s.fail=1}
+ for(let i=0;i<ED.length;i++){const s={a:VV(ED[i][0]),b:VV(ED[i][1]),lvl:1,cur:1,rs2:[]};MS.push(s);const cached=!!cget(s.a[0]+'_'+s.b[0]);if(i&&!cached)await sleep(1800);
+  try{const c=await route(s.a,s.b);Object.assign(s,{pts:c.pts,rs:c.rs,el:c.el,dist:c.dist,dur:c.dur,names:c.names});analyze(s);drawM(s)}catch(e){s.fail=1}
   wxt.textContent=`טוען את הצירים בין היישובים… ${i+1}/${ED.length}`}
+ for(const s of MS.filter(x=>x.fail)){await sleep(3000);try{const c=await route(s.a,s.b);Object.assign(s,{pts:c.pts,rs:c.rs,el:c.el,dist:c.dist,dur:c.dur,names:c.names});s.fail=0;analyze(s);drawM(s)}catch(e){}}
  const ok=MS.filter(s=>!s.fail);if(ok.length){try{const mid=ok.map(s=>s.rs[Math.floor(s.rs.length/2)]);
   const j=await fj('https://api.open-meteo.com/v1/forecast?latitude='+mid.map(p=>p[0].toFixed(4)).join(',')+'&longitude='+mid.map(p=>p[1].toFixed(4)).join(',')+'&current=temperature_2m,precipitation,weather_code,wind_gusts_10m,visibility&timezone=Asia%2FJerusalem',12000);
   const a=Array.isArray(j)?j:[j];a.forEach((x,i)=>{if(x&&x.current){const s=ok[i];rate(s,x.current);s.rs2=s.rsn}})}catch(e){}}
- MS.forEach(drawM);const f=MS.filter(s=>s.fail).length;
- wx.className=f==MS.length?'wx off':'wx live';wxt.textContent=f==MS.length?'לא הצלחנו לטעון את התוואי כרגע – נסו לרענן':`${MS.length-f} קטעים · התקרבו לנקודות תורפה`;}
+ MS.forEach(s=>{if(s.drawn)s.line.setStyle({color:COL[s.cur]});else drawM(s)});const f=MS.filter(s=>s.fail).length;
+ wx.className=f==MS.length?'wx off':'wx live';if(f&&f<MS.length){wxt.innerHTML=`${MS.length-f} קטעים נטענו, ${f} לא · <a href="#" id="rt" style="color:#E01B22">לנסות שוב</a>`;rt.onclick=e=>{e.preventDefault();location.reload()};return}wxt.textContent=f==MS.length?'לא הצלחנו לטעון את התוואי כרגע – נסו לרענן':`${MS.length-f} קטעים · התקרבו לנקודות תורפה`;}
 function setMode(m){MODE=m;mb1.classList.toggle('on',m=='macro');mb2.classList.toggle('on',m=='micro');
  const mac=[...SEG.flatMap(s=>[s.c,s.l,s.h])];
  if(m=='micro'){mac.forEach(x=>map.removeLayer(x));Object.values(RL).forEach(x=>map.removeLayer(x));TL.forEach(o=>{map.removeLayer(o.m);map.removeLayer(o.tt)});ML.addTo(map);VL.addTo(map);hzv();
@@ -879,6 +883,6 @@ function wzu(){const c=map.getCenter();wz.href=`https://www.waze.com/ul?ll=${c.l
 function hzv(){if(MODE!='micro')return;if(map.getZoom()>=13)HL.addTo(map);else map.removeLayer(HL)}map.on('zoomend',hzv);
 mb1.onclick=()=>setMode('macro');mb2.onclick=()=>setMode('micro');
 lb.onclick=()=>{if(MODE=='macro')return list();sc.innerHTML='<h2>קטעים בין היישובים</h2><div class="list">'+MS.map((s,i)=>`<a data-i="${i}"><i style="background:${s.fail?'#999':COL[s.cur]}"></i>${esc(s.a[0])} ↔ ${esc(s.b[0])}</a>`).join('')+'</div>';sc.querySelectorAll('a').forEach(a=>a.onclick=()=>showM(MS[a.dataset.i]));sh.classList.add('on')};
-if(new URLSearchParams(location.search).get('m')=='micro')setMode('micro');
+setMode('micro');
 
 </script></body></html>
