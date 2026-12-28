@@ -155,6 +155,12 @@ footer b{color:#fff;font-weight:900;font-size:18px}
  <p>כנס בטיחות לנהגים ולמשלחי משימות · יום שני 28.12 · 13:00–15:00 · האולם ביראון</p>
  <script>(function(){var end=Date.parse('2026-12-28T16:00:00+02:00');if(Date.now()<end){document.getElementById('invite2812').hidden=false;}})();</script>
 </div></div>
+<div id="manshar2812" hidden><div class="w">
+ <style>#manshar2812 .w{padding-top:14px}#manshar2812 a{display:block;border:3px solid #111;border-radius:14px;overflow:hidden;max-width:540px;margin:0 auto}#manshar2812 img{width:100%;display:block}#manshar2812 p{text-align:center;font-weight:800;margin:8px 0 0}</style>
+ <a href="files/winter-weekly-646-2812.jpg" target="_blank" rel="noopener"><img src="files/winter-weekly-646-2812.jpg" alt="מנשר בטיחות שבועי חטיבה 646: היערכות לחורף, 28.12.2026 עד 02.01.2027"></a>
+ <p>מנשר בטיחות שבועי · היערכות לחורף · 28.12 עד 02.01</p>
+ <script>(function(){var end=Date.parse('2027-01-03T00:00:00+02:00');if(Date.now()<end){document.getElementById('manshar2812').hidden=false;}})();</script>
+</div></div>
 <section id="flash"><div class="w">
  <style>
  .fl{border:2px solid var(--red);border-radius:12px;overflow:hidden;margin-bottom:12px}
@@ -405,6 +411,19 @@ ol.toc span{font-size:13px;color:var(--mut);white-space:nowrap}
    <div class="acts">
     <a class="btn" href="files/rain-driving-procedure-646.pdf" download="נוהל נסיעה בגשם - חטיבה 646.pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>הורדת הנוהל</a>
     <a class="btn o" href="files/rain-driving-procedure-646.pdf" target="_blank" rel="noopener">צפייה בדפדפן</a>
+   </div>
+  </div>
+ </article>
+ <article class="doc">
+  <a class="cv" href="files/winter-weekly-646-2812.jpg" target="_blank" rel="noopener" aria-label="צפייה במנשר"><img src="files/winter-weekly-646-2812-cover.webp" alt="מנשר בטיחות שבועי – היערכות לחורף" loading="lazy"></a>
+  <div class="in">
+   <span class="chip">מנשר שבועי · תמונה · JPG</span>
+   <h3>מנשר בטיחות שבועי – היערכות לחורף</h3>
+   <p class="meta">חטיבה 646 · קצין בטיחות חטיבתי · 28.12.2026 עד 02.01.2027 · בלמ"ס</p>
+   <p class="ds">תחזית השבוע ושמונה דגשים: נוהל נסיעה בגשם, נהיגה בכביש רטוב, קסדה וחגורה, הכרת הכלי, חניה בבוץ ובשיפוע, כלי תקול, חימום במוצב, סופות וברקים. להפצה בקבוצות.</p>
+   <div class="acts">
+    <a class="btn" href="files/winter-weekly-646-2812.jpg" download="מנשר בטיחות 646 - היערכות לחורף.jpg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>הורדת המנשר</a>
+    <a class="btn o" href="files/winter-weekly-646-2812.jpg" target="_blank" rel="noopener">צפייה בדפדפן</a>
    </div>
   </div>
  </article>
@@ -659,7 +678,7 @@ const FL=[
   must:['משקפי מגן – חובה לכל מי שבקו הירי או בקרבת יורה, כולל חונכים ומפקדים!','נוכחות בקו הירי – למי שיורה בלבד!'],
   cmd:['משקפי מגן לאורך כל המטווח, לא רק בזמן הירי.','במקצים בצמדים, גם החונך מרכיב משקפיים.','מפקד המטווח בודק לפני כל מקצה שכל מי שבקו מרכיב משקפיים.','כל פגיעה באזור העין, גם אם נראית קלה: עוצרים ומדווחים מיד לגורם רפואי.','להעביר את האירוע בתדריך הבטיחות של המטווח הקרוב.'],
   note:'עודכן לפי תחקיר ראשוני, 15.12.2026.'}
-];
+];window.FL=FL;
 document.getElementById('fl-list').innerHTML=FL.map((f,i)=>`<article class="fl" id="fl${i}"><header><b>${esc(f.t)}</b><span>${esc(f.u)} · ${esc(f.d)}</span></header><div class="b">
 <h4>מה קרה</h4><p>${f.what.map(esc).join(' ')}</p>
 <h4>מסקנות ראשוניות</h4><div class="must">${f.must.map(x=>`<div>${esc(x)}</div>`).join('')}</div>
@@ -760,6 +779,6 @@ const route=()=>{
 addEventListener('hashchange',route);route();
 }
 </script>
-<script>try{(function(){var t=function(d){var p=d.split('.');return +p[2]*1e4+ +p[1]*100+ +p[0]};var m=FL.map(function(f){return f.d}).sort(function(x,y){return t(y)-t(x)})[0];if(m)document.querySelectorAll('.lu').forEach(function(e){e.textContent=m})})()}catch(e){}</script>
+<script>try{(function(){var t=function(d){var p=d.split('.');return +p[2]*1e4+ +p[1]*100+ +p[0]};var m=(window.FL||[]).map(function(f){return f.d}).sort(function(x,y){return t(y)-t(x)})[0];if(m)document.querySelectorAll('.lu').forEach(function(e){e.textContent=m})})()}catch(e){}</script>
 </body>
 </html>
