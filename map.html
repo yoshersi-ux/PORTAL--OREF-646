@@ -810,38 +810,43 @@ function load(){
  }).catch(()=>{wx.className='wx off';wxt.textContent='אין חיבור לנתוני מזג אוויר – מוצגת רמת הסיכון הרגילה';});
 }
 load();setInterval(()=>{if(MODE=='macro')load()},10*60*1000);
-const VIL=[['מתת',33.04028,35.35472],['דובב',33.05222,35.40750],['יראון',33.07694,35.45500],['אביבים',33.08917,35.47194],['מלכיה',33.09833,35.51111],['רמות נפתלי',33.10167,35.55333],['יפתח',33.12778,35.55167],['מנרה',33.19583,35.54444],['מרגליות',33.21444,35.54472]];
-const MK='micro_v2_';let MODE='macro';const MS=[];const ML=L.layerGroup();const VL=L.layerGroup();
-VIL.forEach(v=>{L.circleMarker([v[1],v[2]],{radius:6,color:'#141414',weight:2.5,fillColor:'#fff',fillOpacity:1,interactive:false}).addTo(VL);
- L.tooltip({permanent:true,direction:'top',offset:[0,-6],className:'tlbl big'}).setLatLng([v[1],v[2]]).setContent(v[0]).addTo(VL)});
+const PL={'מתת':[33.04028,35.35472],'דובב':[33.05222,35.40750],'יראון':[33.07694,35.45500],'אביבים':[33.08917,35.47194],'מלכיה':[33.09833,35.51111],'רמות נפתלי':[33.10167,35.55333],'יפתח':[33.12778,35.55167],'מנרה':[33.19583,35.54444],'מרגליות':[33.21444,35.54472],'משגב עם':[33.24778,35.54833],'סאסא':[33.02694,35.39444],'כרם בן זמרה':[33.03833,35.46861],"ג'יש":[33.02611,35.44528],'דלתון':[33.01611,35.48750],'עלמה':[33.05111,35.50000],'חורפיש':[33.01778,35.34611],'אלקוש':[33.03333,35.32278],'צפת':[32.965,35.496],'קריית שמונה':[33.208,35.571]};
+const ED=[['מתת','דובב'],['דובב','יראון'],['יראון','אביבים'],['אביבים','מלכיה'],['מלכיה','רמות נפתלי'],['רמות נפתלי','יפתח'],['יפתח','מנרה'],['מנרה','מרגליות'],['מרגליות','משגב עם'],['אלקוש','מתת'],['חורפיש','סאסא'],['סאסא','דובב'],['סאסא',"ג'יש"],["ג'יש",'כרם בן זמרה'],['כרם בן זמרה','דלתון'],['דלתון','עלמה'],['עלמה','מלכיה'],['דלתון','צפת'],['רמות נפתלי','קריית שמונה'],['מנרה','קריית שמונה']];
+const VIL=Object.entries(PL).map(([n,c])=>[n,c[0],c[1]]);const VV=k=>[k,PL[k][0],PL[k][1]];
+const MK='micro_v3_';let MODE='macro';const MS=[];const ML=L.layerGroup();const HL=L.layerGroup();const VL=L.layerGroup();
+VIL.forEach(v=>{L.circleMarker([v[1],v[2]],{radius:6,color:'#141414',weight:2.5,fillColor:'#fff',fillOpacity:1,interactive:false,pane:'markerPane'}).addTo(VL);
+ L.tooltip({permanent:true,direction:'top',offset:[0,-8],className:'tlbl big'}).setLatLng([v[1],v[2]]).setContent(v[0]).addTo(VL)});
 const R2=Math.PI/180;
 function hav(a,b){const dl=(b[0]-a[0])*R2,dn=(b[1]-a[1])*R2,x=Math.sin(dl/2)**2+Math.cos(a[0]*R2)*Math.cos(b[0]*R2)*Math.sin(dn/2)**2;return 6371000*2*Math.asin(Math.sqrt(x))}
 function brg(a,b){const y=Math.sin((b[1]-a[1])*R2)*Math.cos(b[0]*R2),x=Math.cos(a[0]*R2)*Math.sin(b[0]*R2)-Math.sin(a[0]*R2)*Math.cos(b[0]*R2)*Math.cos((b[1]-a[1])*R2);return Math.atan2(y,x)/R2}
 function resample(p,st){const o=[p[0]];let rem=st;for(let i=1;i<p.length;i++){let a=p[i-1],b=p[i],d=hav(a,b);while(d>=rem){const t=rem/d;a=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];o.push(a);d=hav(a,b);rem=st}rem-=d}return o}
 function cget(k){try{const v=JSON.parse(localStorage.getItem(MK+k));if(v&&Date.now()-v.t<30*864e5)return v}catch(e){}return null}
 function cset(k,v){try{v.t=Date.now();localStorage.setItem(MK+k,JSON.stringify(v))}catch(e){}}
+const sleep=t=>new Promise(r=>setTimeout(r,t));
+async function fjr(u,ms){for(let k=0;k<3;k++){try{return await fj(u,ms)}catch(e){if(k==2)throw e;await sleep(1500*(k+1))}}}
 async function fj(u,ms){const ac=new AbortController();const t=setTimeout(()=>ac.abort(),ms||15000);try{const r=await fetch(u,{signal:ac.signal});if(!r.ok)throw 0;return await r.json()}finally{clearTimeout(t)}}
 async function route(a,b){const k=a[0]+'_'+b[0];let c=cget(k);if(c)return c;
- const j=await fj(`https://router.project-osrm.org/route/v1/driving/${a[2]},${a[1]};${b[2]},${b[1]}?overview=full&geometries=geojson&steps=true`);
+ const j=await fjr(`https://router.project-osrm.org/route/v1/driving/${a[2]},${a[1]};${b[2]},${b[1]}?overview=full&geometries=geojson&steps=true`);
  const r=j.routes[0];const names=[];(r.legs||[]).forEach(l=>(l.steps||[]).forEach(s=>{const n=s.ref?('כביש '+s.ref.split(';')[0]):(s.name||'');if(n&&!names.includes(n)&&names.length<5)names.push(n)}));
  const pts=r.geometry.coordinates.map(c=>[c[1],c[0]]);const rs=resample(pts,30);
- const el=[];for(let i=0;i<rs.length;i+=100){const ch=rs.slice(i,i+100);const e=await fj('https://api.open-meteo.com/v1/elevation?latitude='+ch.map(p=>p[0].toFixed(5)).join(',')+'&longitude='+ch.map(p=>p[1].toFixed(5)).join(','));el.push(...e.elevation)}
+ const el=[];for(let i=0;i<rs.length;i+=100){const ch=rs.slice(i,i+100);const e=await fjr('https://api.open-meteo.com/v1/elevation?latitude='+ch.map(p=>p[0].toFixed(5)).join(',')+'&longitude='+ch.map(p=>p[1].toFixed(5)).join(','));el.push(...e.elevation)}
  c={pts,rs,el,dist:r.distance,dur:r.duration,names};cset(k,c);return c}
 function analyze(s){const rs=s.rs,el=s.el,n=rs.length,sk=Math.min(Math.ceil(250/30),Math.floor(n/4));const hz=[];
  let cur=null;for(let i=Math.max(2,sk);i<n-Math.max(2,sk);i++){let d=Math.abs(((brg(rs[i],rs[i+2])-brg(rs[i-2],rs[i])+540)%360)-180);const R=d>0.5?60/(d*R2):1e9;
-  if(R<90){if(cur&&i-cur.j<=3){cur.j=i;if(R<cur.R){cur.R=R;cur.i=i}}else{cur={i,j:i,R};hz.push({k:'c',o:cur})}}}
- hz.forEach(h=>{h.i=h.o.i;h.v=Math.round(h.o.R);h.lv=h.v<45?2:1});
- const W=7;let gmax=0,gc=null;const gh=[];
+  if(R<60){if(cur&&i-cur.j<=3){cur.j=i;if(R<cur.R){cur.R=R;cur.i=i}}else{cur={i,j:i,R};hz.push({k:'c',o:cur})}}}
+ hz.forEach(h=>{h.i=h.o.i;h.v=Math.round(h.o.R);h.lv=h.v<35?2:1});
+ const W=8;let gmax=0,gc=null;const gh=[];
  for(let i=sk;i+W<n-sk;i++){const g=(el[i+W]-el[i])/(W*30)*100;const a=Math.abs(g);if(a>gmax)gmax=a;
-  if(a>=8){if(gc&&i-gc.j<=2){gc.j=i;if(a>Math.abs(gc.g)){gc.g=g;gc.i=i}}else{gc={i,j:i,g};gh.push(gc)}}}
- gh.forEach(g=>hz.push({k:'g',i:g.i+2,v:Math.round(g.g*10)/10,len:(g.j-g.i+W)*30,lv:Math.abs(g.g)>=11?2:1}));
+  if(a>=10){if(gc&&i-gc.j<=2){gc.j=i;if(a>Math.abs(gc.g)){gc.g=g;gc.i=i}}else{gc={i,j:i,g};gh.push(gc)}}}
+ gh.forEach(g=>hz.push({k:'g',i:g.i+2,v:Math.round(g.g*10)/10,len:(g.j-g.i+W)*30,lv:Math.abs(g.g)>=13?2:1}));
+ hz.sort((x,y)=>y.lv-x.lv||(x.k=='c'?x.v-y.v:Math.abs(y.v)-Math.abs(x.v)));const keep=[];hz.forEach(h=>{if(!keep.some(k=>Math.abs(k.i-h.i)<10))keep.push(h)});hz.length=0;hz.push(...keep.slice(0,6));
  const reds=hz.filter(h=>h.lv==2).length;s.hz=hz;s.gmax=Math.round(gmax*10)/10;
- s.lvl=(reds>=2||gmax>=13)?2:(hz.length?1:0);s.cur=s.lvl;s.emin=Math.round(Math.min(...el));s.emax=Math.round(Math.max(...el));}
+ s.lvl=(reds>=2||gmax>=14)?2:(hz.length?1:0);s.cur=s.lvl;s.emin=Math.round(Math.min(...el));s.emax=Math.round(Math.max(...el));}
 function hzText(s,h){if(h.k=='c')return `עיקול ${h.lv==2?'חד ':''}– רדיוס של כ-${h.v} מ'. מאטים לפני הכניסה.`;
  const dn=h.v<0;return `${dn?'ירידה':'עלייה'} תלולה של כ-${Math.abs(h.v)}% לאורך כ-${h.len} מ' בנסיעה מ${s.a[0]} ל${s.b[0]}${dn?'':` (ירידה בכיוון ההפוך, ל${s.a[0]})`}. הילוך נמוך, לא רוכבים על הבלם.`}
 function prof(s){const W=300,H=70,el=s.el,n=el.length,mn=s.emin,mx=Math.max(s.emax,mn+1);const pts=el.map((e,i)=>`${(i/(n-1)*W).toFixed(1)},${(H-4-(e-mn)/(mx-mn)*(H-12)).toFixed(1)}`).join(' ');
  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:70px;background:#f6f6f6;border-radius:8px" preserveAspectRatio="none"><polyline points="0,${H} ${pts} ${W},${H}" fill="#e7e7e7" stroke="none"/><polyline points="${pts}" fill="none" stroke="#141414" stroke-width="2"/></svg><div style="display:flex;justify-content:space-between;font-size:12px;color:#666"><span>${esc(s.b[0])}</span><span>${esc(s.a[0])}</span></div>`}
-function showM(s){let h=`<h2>${esc(s.a[0])} ← ${esc(s.b[0])}</h2>${chip(s.cur)}`;if(s.cur>s.lvl)h+=`<span class="chip" style="background:#555">רגיל: ${TXT[s.lvl]}</span>`;
+function showM(s){let h=`<h2>${esc(s.a[0])} ↔ ${esc(s.b[0])}</h2>${chip(s.cur)}`;if(s.cur>s.lvl)h+=`<span class="chip" style="background:#555">רגיל: ${TXT[s.lvl]}</span>`;
  if(s.fail){sc.innerHTML=h+'<p>התוואי לא נטען כרגע. נסו לרענן בעוד כמה דקות.</p>';sh.classList.add('on');return}
  h+=`<h3>מזג האוויר בקטע עכשיו</h3><div class="nowx" style="border-right-color:${COL[s.cur]}">${s.w?esc(s.w):'אין נתוני מזג אוויר כרגע'}${s.rs2&&s.rs2.length?'<br>⚠️ '+esc(s.rs2.join(' · ')):''}</div>`;
  h+=`<h3>נתוני הקטע</h3><ul><li><b>אורך:</b> ${(s.dist/1000).toFixed(1)} ק"מ · כ-${Math.max(1,Math.round(s.dur/60))} דק' נסיעה</li>${s.names.length?`<li><b>דרך:</b> ${esc(s.names.join(' · '))}</li>`:''}<li><b>גובה:</b> ${s.emin}–${s.emax} מ'</li><li><b>שיפוע מרבי:</b> כ-${s.gmax}%</li><li><b>עיקולים חדים:</b> ${s.hz.filter(x=>x.k=='c'&&x.lv==2).length} · <b>עיקולים:</b> ${s.hz.filter(x=>x.k=='c').length}</li></ul>`;
@@ -854,25 +859,26 @@ function drawM(s){if(s.fail){s.line=L.polyline([[s.a[1],s.a[2]],[s.b[1],s.b[2]]]
  L.polyline(s.pts,{color:'#141414',weight:10,opacity:.85,lineCap:'round',lineJoin:'round'}).addTo(ML);
  s.line=L.polyline(s.pts,{color:COL[s.cur],weight:6,lineCap:'round',lineJoin:'round'}).addTo(ML).on('click',()=>showM(s));
  L.polyline(s.pts,{weight:26,opacity:0}).addTo(ML).on('click',()=>showM(s));
- s.hz.forEach(h=>{const p=s.rs[Math.min(h.i,s.rs.length-1)];L.marker(p,{icon:L.divIcon({className:'hz',html:`<b style="background:${h.lv==2?'#D7191C':'#F28C1B'}">${h.k=='c'?'↪':'⛰'}</b>`,iconSize:[24,24],iconAnchor:[12,12]})}).addTo(ML).bindPopup(`<div dir="rtl" style="font-weight:700">${esc(hzText(s,h))}</div>`)})}
+ s.hz.forEach(h=>{const p=s.rs[Math.min(h.i,s.rs.length-1)];L.marker(p,{icon:L.divIcon({className:'hz',html:`<b style="background:${h.lv==2?'#D7191C':'#F28C1B'}">${h.k=='c'?'↪':'⛰'}</b>`,iconSize:[24,24],iconAnchor:[12,12]})}).addTo(HL).bindPopup(`<div dir="rtl" style="font-weight:700">${esc(hzText(s,h))}</div>`)})}
 async function loadMicro(){if(MS.length)return;wxt.textContent='טוען את הצירים בין היישובים…';wx.className='wx';
- for(let i=0;i+1<VIL.length;i++){const s={a:VIL[i],b:VIL[i+1],lvl:1,cur:1,rs2:[]};MS.push(s);
+ for(let i=0;i<ED.length;i++){const s={a:VV(ED[i][0]),b:VV(ED[i][1]),lvl:1,cur:1,rs2:[]};MS.push(s);const cached=!!cget(s.a[0]+'_'+s.b[0]);if(i&&!cached)await sleep(1100);
   try{const c=await route(s.a,s.b);Object.assign(s,{pts:c.pts,rs:c.rs,el:c.el,dist:c.dist,dur:c.dur,names:c.names});analyze(s)}catch(e){s.fail=1}
-  wxt.textContent=`טוען את הצירים בין היישובים… ${i+1}/${VIL.length-1}`}
+  wxt.textContent=`טוען את הצירים בין היישובים… ${i+1}/${ED.length}`}
  const ok=MS.filter(s=>!s.fail);if(ok.length){try{const mid=ok.map(s=>s.rs[Math.floor(s.rs.length/2)]);
   const j=await fj('https://api.open-meteo.com/v1/forecast?latitude='+mid.map(p=>p[0].toFixed(4)).join(',')+'&longitude='+mid.map(p=>p[1].toFixed(4)).join(',')+'&current=temperature_2m,precipitation,weather_code,wind_gusts_10m,visibility&timezone=Asia%2FJerusalem',12000);
   const a=Array.isArray(j)?j:[j];a.forEach((x,i)=>{if(x&&x.current){const s=ok[i];rate(s,x.current);s.rs2=s.rsn}})}catch(e){}}
  MS.forEach(drawM);const f=MS.filter(s=>s.fail).length;
- wx.className=f==MS.length?'wx off':'wx live';wxt.textContent=f==MS.length?'לא הצלחנו לטעון את התוואי כרגע – נסו לרענן':`${MS.length-f} קטעים בין היישובים · לחצו על קטע או על ⚠ לפרטים`;}
+ wx.className=f==MS.length?'wx off':'wx live';wxt.textContent=f==MS.length?'לא הצלחנו לטעון את התוואי כרגע – נסו לרענן':`${MS.length-f} קטעים · התקרבו לנקודות תורפה`;}
 function setMode(m){MODE=m;mb1.classList.toggle('on',m=='macro');mb2.classList.toggle('on',m=='micro');
  const mac=[...SEG.flatMap(s=>[s.c,s.l,s.h])];
- if(m=='micro'){mac.forEach(x=>map.removeLayer(x));Object.values(RL).forEach(x=>map.removeLayer(x));TL.forEach(o=>{map.removeLayer(o.m);map.removeLayer(o.tt)});ML.addTo(map);VL.addTo(map);
+ if(m=='micro'){mac.forEach(x=>map.removeLayer(x));Object.values(RL).forEach(x=>map.removeLayer(x));TL.forEach(o=>{map.removeLayer(o.m);map.removeLayer(o.tt)});ML.addTo(map);VL.addTo(map);hzv();
   map.fitBounds(L.latLngBounds(VIL.map(v=>[v[1],v[2]])),{paddingTopLeft:[20,150],paddingBottomRight:[20,70]});loadMicro()}
- else{map.removeLayer(ML);map.removeLayer(VL);mac.forEach(x=>x.addTo(map));Object.values(RL).forEach(x=>x.addTo(map));TL.forEach(o=>{o.m.addTo(map);o.tt.addTo(map)});tz();
+ else{map.removeLayer(ML);map.removeLayer(VL);map.removeLayer(HL);mac.forEach(x=>x.addTo(map));Object.values(RL).forEach(x=>x.addTo(map));TL.forEach(o=>{o.m.addTo(map);o.tt.addTo(map)});tz();
   map.fitBounds(L.latLngBounds(SEG.flatMap(s=>s.pts)),{paddingTopLeft:[10,150],paddingBottomRight:[10,60]});load()}}
 function wzu(){const c=map.getCenter();wz.href=`https://www.waze.com/ul?ll=${c.lat.toFixed(4)},${c.lng.toFixed(4)}&zoom=${Math.min(15,map.getZoom()+1)}`}map.on('moveend',wzu);wzu();
+function hzv(){if(MODE!='micro')return;if(map.getZoom()>=13)HL.addTo(map);else map.removeLayer(HL)}map.on('zoomend',hzv);
 mb1.onclick=()=>setMode('macro');mb2.onclick=()=>setMode('micro');
-lb.onclick=()=>{if(MODE=='macro')return list();sc.innerHTML='<h2>קטעים בין היישובים</h2><div class="list">'+MS.map((s,i)=>`<a data-i="${i}"><i style="background:${s.fail?'#999':COL[s.cur]}"></i>${esc(s.a[0])} ← ${esc(s.b[0])}</a>`).join('')+'</div>';sc.querySelectorAll('a').forEach(a=>a.onclick=()=>showM(MS[a.dataset.i]));sh.classList.add('on')};
+lb.onclick=()=>{if(MODE=='macro')return list();sc.innerHTML='<h2>קטעים בין היישובים</h2><div class="list">'+MS.map((s,i)=>`<a data-i="${i}"><i style="background:${s.fail?'#999':COL[s.cur]}"></i>${esc(s.a[0])} ↔ ${esc(s.b[0])}</a>`).join('')+'</div>';sc.querySelectorAll('a').forEach(a=>a.onclick=()=>showM(MS[a.dataset.i]));sh.classList.add('on')};
 if(new URLSearchParams(location.search).get('m')=='micro')setMode('micro');
 
 </script></body></html>
