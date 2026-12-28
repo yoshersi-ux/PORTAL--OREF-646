@@ -693,6 +693,7 @@ html,body{height:100%;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-
 .leaflet-container{font-family:inherit}
 .rlbl{background:#fff;border:2px solid #141414;border-radius:6px;font-weight:900;font-size:11px;padding:0 4px;box-shadow:none}
 .rlbl:before{display:none}
+.tlbl{background:rgba(255,255,255,.85);border:0;box-shadow:none;font-size:11px;font-weight:700;color:#333;padding:0 3px}.tlbl.big{font-size:12.5px;font-weight:900;color:#141414}.tlbl:before{display:none}
 </style></head><body>
 <div id="map"></div>
 <div class="top"><div><h1>מפת צירים חיה · גזרה צפון</h1><small>לוחצים על ציר כדי לראות את המורכבות שלו</small></div><span class="cls">בלמ"ס</span></div>
@@ -742,6 +743,7 @@ const SEG=[
  why:['כביש רחב ברובו, מישורי'],hist:'לא ברשימה האדומה 2024.',tips:['בתוך נהריה – רמזורים והולכי רגל.']}
 ];
 
+const TOWNS=[['נהריה',33.006,35.098,1],['עכו',32.927,35.083,1],['כרמיאל',32.918,35.295,1],['צפת',32.965,35.496,1],['קריית שמונה',33.207,35.571,1],['מעלות-תרשיחא',33.016,35.272,1],['ראש פינה',32.969,35.543,1],['שלומי',33.074,35.145,0],['כברי',33.019,35.142,0],['צוריאל',33.010,35.316,0],['חורפיש',33.017,35.348,0],['סאסא',33.029,35.393,0],['ג\'יש',33.022,35.447,0],['מירון',32.993,35.440,0],['שתולה',33.087,35.311,0],['שומרה',33.081,35.288,0],['אבן מנחם',33.077,35.252,0],['אביבים',33.088,35.470,0],['יראון',33.075,35.458,0],['מלכיה',33.098,35.509,0],['יפתח',33.126,35.552,0],['רמות נפתלי',33.103,35.550,0],['מטולה',33.278,35.578,0],['כפר גלעדי',33.242,35.575,0],['חצור הגלילית',32.981,35.546,0],['ראמה',32.938,35.369,0],['שפרעם',32.805,35.170,0],['כפר יאסיף',32.954,35.163,0],['מגאר',32.889,35.405,0],['עמיעד',32.917,35.532,0]];
 const COL=['#2E9E44','#F28C1B','#D7191C'],TXT=['בטוח יחסית','מסוכן יחסית','מסוכן'];
 const map=L.map('map',{zoomControl:false,attributionControl:true}).setView([33.0,35.33],10);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap'}).addTo(map);
@@ -755,6 +757,10 @@ SEG.forEach(s=>{s.cur=s.lvl;s.rs=[];
 });
 const lab={};SEG.forEach(s=>{if(lab[s.road])return;lab[s.road]=1;const p=s.pts[Math.floor(s.pts.length/2)];
  L.tooltip({permanent:true,direction:'center',className:'rlbl'}).setLatLng(p).setContent(s.road).addTo(map)});
+const TL=TOWNS.map(t=>{const m=L.circleMarker([t[1],t[2]],{radius:t[3]?5:3.5,color:'#141414',weight:2,fillColor:'#fff',fillOpacity:1,interactive:false}).addTo(map);
+ const tt=L.tooltip({permanent:true,direction:'top',offset:[0,-4],className:'tlbl'+(t[3]?' big':'')}).setLatLng([t[1],t[2]]).setContent(t[0]).addTo(map);return {m,tt,big:t[3]}});
+function tz(){const z=map.getZoom();TL.forEach(o=>{const on=o.big||z>=11;o.tt.getElement()&&(o.tt.getElement().style.display=on?'':'none')})}
+map.on('zoomend',tz);setTimeout(tz,50);
 map.fitBounds(L.latLngBounds(SEG.flatMap(s=>s.pts)),{paddingTopLeft:[10,110],paddingBottomRight:[10,60]});
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function chip(l){return `<span class="chip" style="background:${COL[l]}">${TXT[l]}</span>`}
