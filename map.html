@@ -679,6 +679,7 @@ html,body{height:100%;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-
 .leg i{display:inline-block;width:22px;height:6px;border-radius:3px;margin-left:7px;vertical-align:middle}
 .mode{position:absolute;top:110px;right:10px;z-index:5;display:flex;border:2px solid #141414;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.15)}.mode button{background:#fff;border:0;padding:8px 14px;font-size:14px;font-weight:900;cursor:pointer;font-family:inherit}.mode button.on{background:#141414;color:#fff}
 .hz b{display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;border:2px solid #141414;color:#fff;font-size:13px;font-weight:900}
+.btn.wz{bottom:66px;background:#33CCFF;color:#141414;text-decoration:none;font-size:13.5px}
 .btn{position:absolute;bottom:14px;left:10px;z-index:5;background:#E01B22;color:#fff;border:2px solid #141414;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:900;cursor:pointer}
 .sheet{position:absolute;left:0;right:0;bottom:0;z-index:10;background:#fff;border-top:5px solid #141414;border-radius:18px 18px 0 0;max-height:72%;overflow:auto;padding:14px 16px 18px;box-shadow:0 -6px 20px rgba(0,0,0,.25);transform:translateY(105%);transition:transform .25s}
 .sheet.on{transform:none}
@@ -703,6 +704,7 @@ html,body{height:100%;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-
 <div class="leg"><div><i style="background:#D7191C"></i>מסוכן</div><div><i style="background:#F28C1B"></i>מסוכן יחסית</div><div><i style="background:#2E9E44"></i>בטוח יחסית</div></div>
 <div class="mode"><button id="mb1" class="on">גזרה</button><button id="mb2">בין היישובים</button></div>
 <button class="btn" id="lb">רשימת צירים</button>
+<a class="btn wz" id="wz" href="https://www.waze.com/ul?ll=33.10,35.45&zoom=12" target="_blank" rel="noopener">🚗 תנועה חיה ב-Waze</a>
 <div class="sheet" id="sh"><button class="x" id="cx" aria-label="סגירה">×</button><div id="sc"></div></div>
 <script>/* @preserve
  * Leaflet 1.9.4, a JS library for interactive maps. https://leafletjs.com
@@ -868,6 +870,7 @@ function setMode(m){MODE=m;mb1.classList.toggle('on',m=='macro');mb2.classList.t
   map.fitBounds(L.latLngBounds(VIL.map(v=>[v[1],v[2]])),{paddingTopLeft:[20,150],paddingBottomRight:[20,70]});loadMicro()}
  else{map.removeLayer(ML);map.removeLayer(VL);mac.forEach(x=>x.addTo(map));Object.values(RL).forEach(x=>x.addTo(map));TL.forEach(o=>{o.m.addTo(map);o.tt.addTo(map)});tz();
   map.fitBounds(L.latLngBounds(SEG.flatMap(s=>s.pts)),{paddingTopLeft:[10,150],paddingBottomRight:[10,60]});load()}}
+function wzu(){const c=map.getCenter();wz.href=`https://www.waze.com/ul?ll=${c.lat.toFixed(4)},${c.lng.toFixed(4)}&zoom=${Math.min(15,map.getZoom()+1)}`}map.on('moveend',wzu);wzu();
 mb1.onclick=()=>setMode('macro');mb2.onclick=()=>setMode('micro');
 lb.onclick=()=>{if(MODE=='macro')return list();sc.innerHTML='<h2>קטעים בין היישובים</h2><div class="list">'+MS.map((s,i)=>`<a data-i="${i}"><i style="background:${s.fail?'#999':COL[s.cur]}"></i>${esc(s.a[0])} ← ${esc(s.b[0])}</a>`).join('')+'</div>';sc.querySelectorAll('a').forEach(a=>a.onclick=()=>showM(MS[a.dataset.i]));sh.classList.add('on')};
 if(new URLSearchParams(location.search).get('m')=='micro')setMode('micro');
