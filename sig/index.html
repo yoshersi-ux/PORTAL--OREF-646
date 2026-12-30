@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>לומדת זיג 7: פירוק והרכבה</title>
+<meta name="claude:search" content="לומדה אינטראקטיבית למקלע זיג 7. במצב הכרה לוחצים על חלקי הנשק ורואים שם, תפקיד ומצבים, ויש בוחן זיהוי חלקים ונתונים טכניים. במצב תרגול החייל לוחץ על חלקי דגם תלת-ממד סכמטי לפי סדר הפירוק וההרכבה, במצב תרגול או מבחן. עמעם וקנה חמים מסומנים באדום. סימולטור, משחק הדרכה, SIG trainer.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@700;800&family=Heebo:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#151515;--red:#c8141b;--sand:#d6cfbf;--pan:#fff;--mut:#55514a}
+*{box-sizing:border-box;min-width:0}
+body{color-scheme:light;margin:0;background:#fff;color:var(--ink);font:16px/1.5 Heebo,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,Arial,sans-serif;line-height:1.1;margin:0}
+button{font:700 16px Heebo,Arial,sans-serif;min-height:44px;border:0;border-radius:6px;padding:8px 14px;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid #1668c7;outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--ink);color:#fff;border-bottom:5px solid var(--red);padding:8px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header img{height:44px;width:auto}header h1{font-size:clamp(20px,5vw,30px)}header p{margin:2px 0 0;font-size:13px;color:#ccc}
+header div.t{flex:1 1 120px}
+.seg{display:flex;gap:4px;background:#333;border-radius:8px;padding:3px}.seg button{background:none;color:#fff;min-height:44px}.seg [aria-pressed=true]{background:#fff;color:#151515}
+</style>
+<header><a href="../index.html" aria-label="חזרה לפורטל"><img src="logo.webp" alt="סמל חטיבה 646" style="display:block"></a><div class="t"><h1>זיג 7</h1><p><span class="w">חטיבה 646 · </span>בלמ"ס · טיוטה</p></div>
+<div class="seg" role="group" aria-label="מצב"><button id="m-know" aria-pressed="true">הכרה</button><button id="m-learn" aria-pressed="false">תרגול</button><button id="m-test" aria-pressed="false">מבחן</button></div></header>
+<style>
+main{display:grid;grid-template-columns:minmax(0,1fr) 400px;background:#cfcabf}
+#stage{overflow:hidden;position:relative;height:calc(100vh - 78px);min-height:480px}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#tag{position:absolute;top:12px;right:12px;background:var(--red);color:#fff;font-weight:700;padding:5px 12px;border-radius:4px;font-size:15px}
+#hint{position:absolute;bottom:8px;right:12px;left:64px;font-size:13px;color:#3b372f;pointer-events:none}
+#home{position:absolute;bottom:8px;left:8px;background:#fff;font-size:14px;padding:4px 10px}
+.pin{position:absolute;left:0;top:0;width:14px;height:14px;margin:-7px;border-radius:50%;background:#fff;border:3px solid var(--red);pointer-events:none;box-shadow:0 1px 4px #0006}
+.pin.off{opacity:.22}.pin.on{background:var(--red);border-color:#fff}
+#lab{position:absolute;left:0;top:0;background:#151515;color:#fff;font-weight:700;font-size:15px;padding:4px 10px;border-radius:4px;pointer-events:none;white-space:nowrap}
+.col{display:flex;flex-direction:column;gap:12px;flex:1}
+#pos2{display:flex;flex-wrap:wrap;gap:8px}#pos2 button{flex:1 1 90px;background:#fff;border:2px solid #151515}#pos2 [aria-pressed=true]{background:#151515;color:#fff}
+.row{display:flex;gap:8px}.row button{flex:1}.row .main{flex:1.4}
+#klist{display:flex;flex-wrap:wrap;gap:6px}#klist button{background:#efede7;font-size:15px;font-weight:600;padding:6px 11px}#klist [aria-pressed=true]{background:var(--red);color:#fff}
+#kopt{display:grid;grid-template-columns:1fr 1fr;gap:8px}#kopt button{background:#fff;border:2px solid #151515;min-height:52px}#kopt .ok{background:#1d5c33;border-color:#1d5c33;color:#fff}#kopt .bad{background:var(--red);border-color:var(--red);color:#fff}
+#kimg{margin:0}#kimg figcaption{font-size:13px;color:var(--mut)}
+#nogl{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center}
+#pan{background:var(--pan);padding:18px;display:flex;flex-direction:column;gap:12px}
+#bar{height:8px;background:#e3e0d8;border-radius:4px;overflow:hidden}#bar i{display:block;height:100%;background:var(--red);transition:width .3s}
+.kp{display:flex;justify-content:space-between;font-size:14px;color:var(--mut)}
+#pan h2{font-size:26px}#txt{margin:0;font-size:18px}
+#warn{background:#fbe3e4;color:#7d0c11;font-weight:700;padding:8px 12px;border-radius:6px}
+#src{font-size:13px;background:#fff0c2;color:#4a3800;padding:6px 10px;border-radius:6px}
+#msg{min-height:48px;padding:10px 12px;border-radius:6px;background:#efede7;font-weight:600}
+#msg.bad{background:var(--red);color:#fff}#msg.ok{background:#1d5c33;color:#fff}
+#chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}#chips button{background:#fff;border:2px solid #151515}#chips button.next{background:#ffd7d9;border-color:var(--red)}
+#chips button.main{background:var(--red);border-color:var(--red);color:#fff}
+#chk{display:grid;gap:8px}#chk label{display:flex;gap:10px;align-items:center;min-height:44px;border:2px solid #cfcabd;border-radius:6px;padding:6px 12px;cursor:pointer}#chk input{width:22px;height:22px;accent-color:var(--red);flex:none}
+.main{background:var(--red);color:#fff}.dark{background:var(--ink);color:#fff}
+#nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}#nav button{background:#ebe8e0;flex:1}
+#pan details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;text-decoration:underline}
+#pan img{width:100%;display:block;border:1px solid #ccc}
+@media(max-width:860px){header{padding:6px 12px;gap:9px;flex-wrap:nowrap}header img{height:38px}header h1{font-size:20px}.w{display:none}.pin{width:11px;height:11px;margin:-5.5px;border-width:2.5px}header p{font-size:13px}.seg button{padding:6px 10px}#nav button{padding:6px;font-size:15px}main{grid-template-columns:minmax(0,1fr)}#stage{height:40vh;min-height:270px}#pan{padding:12px 16px 20px;gap:9px}#pan h2{font-size:22px}#txt{font-size:17px}}
+</style>
+<main>
+<div id="stage"><span id="tag">פירוק</span><div id="nogl" hidden>הדגם התלת-ממדי לא נטען במכשיר הזה. אפשר להמשיך עם הכפתורים והשקפים.</div><span id="hint">גוררים לסיבוב, צובטים להגדלה</span><button id="home">אפס מבט</button></div>
+<section id="pan">
+<div id="know" class="col">
+<div class="kp"><span id="kgrp"></span><span id="kcnt"></span></div>
+<h2 id="kttl"></h2><p id="ktxt" role="status" aria-live="polite" style="margin:0;font-size:18px"></p>
+<div id="pos2"></div><div id="kopt" hidden></div>
+<div class="row"><button id="kprev" class="dark">הקודם</button><button id="knext" class="dark">הבא</button><button id="kquiz" class="main">בחן אותי</button></div>
+<figure id="kimg" hidden><img alt=""><figcaption>מתוך מצגת הת"ת, תחום מקלעים</figcaption></figure>
+<div id="klist"></div></div>
+<div id="prac" class="col" hidden>
+<div class="kp"><span id="grp"></span><span id="cnt"></span></div><div id="bar"><i></i></div>
+<h2 id="ttl"></h2><p id="txt"></p><div id="warn" hidden></div><div id="src" hidden>השלב הזה לא מופיע במצגת. הוא הושלם לפי סדר הפוך וטעון אישור של מדריך מוסמך.</div>
+<div id="chk" hidden></div><div id="msg" role="status" aria-live="polite"></div>
+<div id="chips"></div>
+<details id="det"><summary>השקף מהמצגת</summary><img id="slide" alt=""></details>
+<div id="nav"><button id="back">חזרה</button><button id="again">מההתחלה</button><button id="jump">דלג להרכבה</button></div>
+</div></section></main>
+<style>
+#ref{padding:32px max(16px,calc(50% - 620px));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+#ref h2{font-size:22px;margin-bottom:8px}#ref ul{margin:0;padding-inline-start:20px}#ref li{margin-bottom:6px}#ref img{width:100%}
+footer{background:var(--ink);color:#ddd;padding:16px max(16px,calc(50% - 620px));font-size:14px}
+@media(max-width:860px){#ref{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style>
+#data{background:#5b5443;color:#fff;padding:36px max(16px,calc(50% - 620px));display:grid;gap:28px}
+#data h2{font-size:28px}#data h3{font-size:18px;margin-bottom:10px}#data>p{margin:0;max-width:66ch}
+.big{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 16px}.big b{display:block;font:800 38px/1 Rubik,Arial,sans-serif}.big b small{font-size:17px;margin-inline-start:5px}.big span{font-size:15px;color:#ece6d8}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin-bottom:10px}.bar i{grid-column:1/-1;height:14px;background:#7a715c}.bar i::before{content:"";display:block;height:100%;width:var(--w);background:#fff}.bar b{font-family:Rubik,Arial,sans-serif}.bar.hot i::before{background:#ff5a5f}
+.two p{margin:8px 0 0;font-size:15px;color:#ece6d8}
+@media(max-width:860px){.big{grid-template-columns:repeat(2,minmax(0,1fr))}.big b{font-size:32px}.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="data">
+<h2>נתונים טכניים</h2>
+<p>מקלע רב תכליתי בקליבר 7.62, תוצרת SIG SAUER. נקלט בצה"ל ב-2026 כמקלע קל בכיתת החי"ר, במקביל לנגב 7.</p>
+<div class="big">
+<div><b>7<small>ק"ג</small></b><span>משקל עם עמעם</span></div><div><b>114<small>ס"מ</small></b><span>אורך עם עמעם וקת פתוחה</span></div><div><b>7.62<small>מ"מ</small></b><span>קליבר, תחמושת M80</span></div><div><b>730<small>מ/ש</small></b><span>מהירות לוע</span></div>
+<div><b>1.8<small>ק"ג</small></b><span>קנה בלי עמעם</span></div><div><b>2.4<small>ק"ג</small></b><span>קנה עם עמעם</span></div><div><b>42.7<small>ס"מ</small></b><span>אורך קנה (16 אינץ'), כולל בית בליעה וסתרשף</span></div><div><b>32<small>ס"מ</small></b><span>אורך סלילים (13 אינץ'). 4 סלילים, מעלה 1/10</span></div>
+</div>
+<div class="two">
+<div><h3>מתי מחליפים קנה</h3>
+<div class="bar hot" style="--w:100%"><span>בלי עמעם</span><b>200 כדורים</b><i></i></div><div class="bar hot" style="--w:75%"><span>עם עמעם</span><b>150 כדורים</b><i></i></div>
+<p>בירי אוטומט. קנה חם מתקצר בחייו וגורם למעצורים, ולכן יש קנה נוסף (קנס"פ). מחליפים גם במעצור, לפי הצורך.</p></div>
+<div><h3>כוננות קליעית: 450 כדורים</h3>
+<div class="bar" style="--w:66.7%"><span>3 תופים של 100</span><b>300</b><i></i></div><div class="bar" style="--w:22.2%"><span>2 שרשירים של 50</span><b>100</b><i></i></div><div class="bar" style="--w:11.1%"><span>תוף של 50</span><b>50</b><i></i></div></div>
+</div></section>
+<section id="ref">
+<div><h2>אסור ברמת המפעיל</h2><ul><li>לפרק את ראש הבריח מגוף הבריח.</li><li>להפריד את הגוף התחתון מהעליון.</li><li>למשוך את ידית הדריכה כדי להוציא את המכלול. היא תתנתק.</li><li>לפרק מעבר למה שהוסמכת. לכל פירוק עמוק יותר פונים לנשק מוסמך.</li></ul></div>
+<div><h2>חום: לקח מהחטיבה</h2><ul><li>במבחן פירוק מיד אחרי ירי פורק עמעם חם. התוצאה: כוויה בכף היד וימי גימלים.</li><li>לא נוגעים בקנה או בעמעם לפני צינון.</li><li>כפפות עמידות לחום בכל פירוק והחלפת קנה אחרי ירי.</li><li>מבחן פירוק עושים על נשק קר.</li></ul></div>
+<div><h2>החלפת צד לידית הדריכה</h2><p style="margin:0 0 8px">אחרי הוצאת המכלול: מושכים את הידית החוצה, מעבירים את מגני האבק מהצד השני, ומכניסים את הידית בצד הרצוי.</p><img src="img/12.jpg" alt="שקף: החלפת ידית דריכה" loading="lazy"></div>
+</section>
+<footer><p style="margin:0 0 8px"><a href="../index.html" style="color:#fff;font-weight:700;display:inline-block;padding:10px 0">חזרה לפורטל עורף 646</a></p>הדגם סכמטי ולא בקנה מידה. הלומדה מכינה לתרגול ולא מחליפה הסמכה, מדריך מוסמך או את ספרות הנשק. סדר השלבים: מצגת "פו"ה זיג 7". הכרה ונתונים: מצגת "הת"ת זיג 7". שתיהן של תחום מקלעים.</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>{
+const $=i=>document.getElementById(i);
+const N={barrelcover:'מכסה הקנה',handle:'ידית הקנה',barrel:'קנה',suppressor:'עמעם',bodypin:'פין פתיחת הגוף',lower:'גוף תחתון',topcover:'מכסה הגוף',tray:'טס ההזנה',carrier:'מכלול',charging:'ידית הדריכה',spring:'קפיץ מחזיר',roller:'מיסב גלילי',rod:'מוט מפעיל',bolt:'בריח',gaspin:'פין אבטוח הווסת',regulator:'ווסת גזים',upper:'גוף המקלע',bipod:'דו-רגל',bolthead:'פירוק ראש הבריח',split:'ניתוק הגוף התחתון'};
+const TRAP={charging:'לא מושכים את ידית הדריכה כדי להוציא את המכלול. היא תתנתק.',bolthead:'אסור ברמת המפעיל לפרק את ראש הבריח מגוף הבריח.',split:'אסור ברמת המפעיל להפריד את הגוף התחתון מהעליון.'};
+// poses: [x,y,z, rx,ry,rz]. m = [part, pose, pose...]
+const H={carrier:[-1.5,.35,0,0,0,0],spring:[-.35,-.36,0,0,0,0],rod:[.35,-.36,0,0,0,0],roller:[-.2,.3,0,0,0,0],bolt:[.1,0,0,0,0,0],barrel:[1.1,.35,0,0,0,0],handle:[.75,0,0,1,0,0],regulator:[3.55,-.42,0,0,0,0],gaspin:[3.3,-.2,.1,0,0,0],barrelcover:[2.7,.95,0,0,0,0],topcover:[.75,.78,0,0,0,0],tray:[.55,.6,0,0,0,0],lower:[-1.3,-.4,0,0,0,0],bodypin:[-3.45,.56,.5,0,0,0],charging:[-.9,.05,-.52,0,0,0],suppressor:[5.75,0,0,0,0,0],bipod:[3.8,-.35,0,0,0,0],legR:[0,-.08,.12,-.36,0,0],legL:[0,-.08,-.12,.36,0,0],lever:[-1.25,.02,0,0,0,0],stock:[-3.1,.7,0,0,0,0]};
+const HAND=[-1.2,.9,3.2,0,0,0],MAT=-2.45;
+const D=[
+['קנה','barrelcover','הסר את מכסה הקנה.',[['barrelcover',[2.7,2.2,0,0,0,0],[2.6,MAT,-3.4,0,0,0]]],'gun','04'],
+['קנה','handle','לחץ על כפתורי הפתיחה משני צידי הידית ומשוך שמאלה.',[['handle',[.75,0,0,-.75,0,0]]],'left','04'],
+['קנה','barrel','שלוף את הקנה לפנים.',[['barrel',[5.2,.35,0,0,0,0],[-.6,MAT+.4,5.6,0,0,0]]],'gun','04'],
+['פתיחת הגוף','bodypin','לחץ על פין פתיחת הגוף.',[['bodypin',[-3.45,.56,.82,0,0,0]]],'rear','05'],
+['פתיחת הגוף','lower','דחוף את הגוף התחתון למטה.',[['lower',[-1.3,-.4,0,0,0,1.15]]],'gun','05'],
+['הוצאת מכלול','topcover','פתח את מכסה הגוף.',[['topcover',[.75,.78,0,0,0,-1.75]]],'top','06'],
+['הוצאת מכלול','tray','הרם את טס ההזנה.',[['tray',[.55,.6,0,0,0,-1.45]]],'top','06'],
+['הוצאת מכלול','carrier','משוך את המכלול החוצה.',[['carrier',[-5.6,.35,0,0,0,0],[-5.2,.9,3.2,0,0,0],HAND]],'rear','06','לא מושכים את ידית הדריכה כדי להוציא את המכלול. היא תתנתק.'],
+['קפיץ','spring','לחץ על הקפיץ פנימה עד שהלשונית יוצאת ממקומה. הרם, ומשוך אחורה.',[['spring',[-.25,-.36,0,0,0,0],[-.25,-.28,0,0,0,0],[-3.3,-.36,0,0,0,0],[-2.6,-3.3,2.2,0,0,0]]],'hand','07'],
+['מיסב גלילי','roller','משוך את המיסב כלפי מעלה.',[['roller',[-.2,1.3,0,0,0,0],[-.5,-3.3,2.2,0,0,0]]],'hand','08'],
+['מוט מפעיל','rod','משוך את המוט המפעיל לאחור עד נקודת הניתוק, ושלוף החוצה.',[['rod',[-.25,-.36,0,0,0,0],[-.25,-1.1,0,0,0,0],[-1,-3.3,2.9,0,0,0]]],'hand','09'],
+['בריח','bolt','הטה את גוף המכלול כלפי מטה, כשצד חיבור הקנה למעלה, ושלוף את הבריח.',[['carrier',[-1.2,.9,3.2,0,0,.6]],['bolt',[-2.9,0,0,0,0,0]],['carrier',[-1.2,MAT+.35,3.3,0,0,0]],['bolt',[-2.6,0,0,0,0,0]]],'hand','10','אין לפרק את ראש הבריח מגוף הבריח.'],
+['ווסת גזים','gaspin','לחץ על פין אבטוח הווסת.',[['gaspin',[3.3,-.28,.1,0,0,0]]],'gas','11'],
+['ווסת גזים','regulator','סובב את הווסת ומשוך החוצה. אם הוא תקוע, לחץ על בוכנת הווסת פנימה כדי שתדחוף את הבורר.',[['regulator',[3.55,-.42,0,1.57,0,0],[4.5,-.42,0,1.57,0,0],[4.3,-.35,1,0,0,0]]],'gas','11']];
+const A=[
+['בריח','bolt','הכנס את הבריח לגוף המכלול בלחיצה על השן הגורפת. ראש וגוף הבריח משוכים לכיוונים נגדיים, והמפלט נכנס לחריץ.',[['carrier',[-1.2,.9,3.2,0,0,.6]],['bolt',[-2.9,0,0,0,0,0],[.1,0,0,0,0,0]],['carrier',HAND]],'hand','15'],
+['מוט מפעיל','bolt','משוך את הבריח לאחור עד נקודת החיבור של המוט המפעיל.',[['bolt',[-.5,0,0,0,0,0]]],'hand','16'],
+['מוט מפעיל','rod','לחץ את לשונית המוט המפעיל אל נקודת החיבור, ומשוך פנימה.',[['rod',[-.25,-1.1,0,0,0,0],[-.25,-.36,0,0,0,0]],['bolt',H.bolt],['rod',H.rod]],'hand','16'],
+['מיסב גלילי','roller','החזר את המיסב הגלילי.',[['roller',[-.2,1.3,0,0,0,0],H.roller]],'hand','17'],
+['קפיץ מחזיר','spring','הכנס את הקפיץ למוט המפעיל, ונעל אותו על גוף המכלול בעזרת הלשונית.',[['spring',[-3.3,-.36,0,0,0,0],[-.25,-.28,0,0,0,0],H.spring]],'hand','18'],
+['בדיקת המכלול','carrier','לחץ את המכלול על מוביל הקפיץ. הבט אל קדח הנוקר, ראה נוקר חשוף, ובדוק שכל החלקים מורכבים נכון.',[['carrier',[-1.2,.9,3.2,0,.9,0],HAND]],'hand','19'],
+['ווסת גזים','regulator','החזר את הווסת לביתו.',[['regulator',[4.5,-.42,0,1.57,0,0],[3.55,-.42,0,1.57,0,0],H.regulator],['gaspin',H.gaspin]],'gas',0],
+['המכלול לגוף','carrier','החזר את המכלול לגוף המקלע.',[['carrier',[-5.2,.9,3.2,0,0,0],[-5.6,.35,0,0,0,0],H.carrier]],'rear',0],
+['המכלול לגוף','tray','הורד את טס ההזנה.',[['tray',H.tray]],'top',0],
+['המכלול לגוף','topcover','סגור את מכסה הגוף.',[['topcover',H.topcover]],'top',0],
+['סגירת הגוף','lower','הרם את הגוף התחתון למקומו.',[['lower',H.lower]],'gun',0],
+['סגירת הגוף','bodypin','נעל את פין פתיחת הגוף.',[['bodypin',H.bodypin]],'rear',0],
+['קנה','barrel','הכנס את הקנה לגוף.',[['barrel',[5.2,.35,0,0,0,0],H.barrel]],'gun',0],
+['קנה','handle','החזר את ידית הקנה לנעילה.',[['handle',H.handle]],'left',0],
+['קנה','barrelcover','החזר את מכסה הקנה.',[['barrelcover',[2.7,2.2,0,0,0,0],H.barrelcover]],'gun',0]];
+const VIEW={gun:[1.7,-.7,.8,5,4.6,14.5],left:[1.6,.3,0,4.5,4.6,-6.5],rear:[-1.6,.1,.8,-6.5,3.6,9],top:[-.6,.6,0,-3.5,6.5,7.5],hand:[-1.5,-.7,3.6,-.9,3.6,12.4],gas:[3.2,-2,5.6,6.2,.8,10.5]};
+const CHK=['ביצעתי בדיקת בטיחות','הרחקתי תחמושת מהמקלע','משטח נקי, בנפרד מחלקי נשק אחרים','הקנה והעמעם צוננים, ויש כפפות'];
+
+// know: [key, name, text, anchor part, x,y,z, side, image, positions]
+const LEG=(z,a)=>[['bipod',[3.8,-.35,0,0,0,z]],['legR',[0,-.08,.12,-a,0,0]],['legL',[0,-.08,-.12,a,0,0]]];
+const K=[
+['muzzle','סתרשף','מפחית רשף, ובעל הברגה לחיבור העמעם.','barrel',5,0,.1,0,'k-supp',null,1],
+['suppressor','עמעם','מנמיך את הרעש כדי לצמצם פגיעות שמיעה, ומפחית רתע. מתחבר בהברגה ייעודית וננעל בחצי סיבוב, לפי ציור המנעול.','suppressor',.2,.25,0,0,'k-supp',[['מחובר',[['suppressor',H.suppressor]]],['מנותק',[['suppressor',[7.4,0,0,0,0,0]]]]]],
+['fsight','כוונת קדמית','נקודת מכוון קדמית. עליה ברגי הצידוד והעלרוד.','barrel',3.3,.95,0,0,'k-sights'],
+['regulator','ווסת גזים','בורר את כמות הגזים שחוזרת למקלע ומחזירה את המכלול לאחור. מצב 1: אידיאלי. מצב 2: תנאי שטח קשים, חזרת גזים גדולה יותר.','regulator',.25,0,.15,0,'k-gas'],
+['barrel','קנה','מעובה בתחילתו, כי שם בית הבליעה: שריפת האבק יוצרת טמפרטורה ולחץ גבוהים. יש להחליף אחרי 200 כדורים באוטומט בלי עמעם, או 150 עם עמעם.','barrel',4.1,.1,0,0,'k-barrel'],
+['barrelcover','מכסה קנה','מונע נגיעה לא רצונית בקנה חם. מסירים אותו כדי לפרק את הקנה.','barrelcover',.9,-.15,0,0,'k-cover',[['מורכב',[['barrelcover',H.barrelcover]]],['מוסר',[['barrelcover',[2.7,1.9,0,0,0,0]]]]]],
+['coverpin','פין מכסה קנה','משיכת הפין משחררת את מכסה הקנה ומאפשרת להסיר אותו.','barrelcover',-1.3,-.2,.5,1,'k-cover'],
+['handle','ידית קנה','מאפשרת פירוק ונשיאה של הקנה: לוחצים על מנגנון השחרור בידית ומושכים כלפי מעלה.','handle',.7,.76,0,1,'k-handle'],
+['hbtn','כפתור שחרור ידית קנה','מאפשר פירוק של הקנה.','handle',0,.42,.1,1,'k-handle'],
+['bipod','דורגלים','מייצבים את המקלע כשאין חצובה. 3 מצבים ו-3 גבהים. לשינוי מצב מושכים את הדורגלים אחורה.','bipod',0,-.15,.3,0,'k-bipod',[['פתוח',LEG(0,.36)],['קדמי',LEG(1.0,.12)],['סגור',LEG(-1.45,.1)]]],
+['leglen','בורר אורך דורגלים','מאפשר להגביה ולהנמיך את הדורגלים.','legR',.08,-1.1,0,0,'k-bipod'],
+['topcover','מכסה גוף','סוגר את טס ההזנה, אזור הנחת השרשירים. לפני ירי מוודאים שהוא סגור היטב, כדי למנוע תקרית בטיחות.','topcover',-.9,.2,0,0,0,[['סגור',[['topcover',H.topcover]]],['פתוח',[['topcover',[.75,.78,0,0,0,-1.75]]]]]],
+['latch','תפס פתיחת מכסה גוף','מאפשר פתיחה של מכסה הגוף.','topcover',-2.2,-.1,-.5,-1,0],
+['dust','תריס פתח פליטה','מונע כניסה של לכלוך ואבק.','upper',.2,.2,.52,1,0],
+['box','בית תוף','מאפשר חיבור וניתוק מהיר של תוף, כדי לשאת תחמושת על גבי המקלע.','upper',.45,-.5,.3,0,0],
+['charging','ידית דריכה','מושכת את המכלול לאחור ומכינה את המקלע לירי. אחרי הדריכה מחזירים אותה לפנים, אחרת היא עלולה להישבר בירי. ניתן להעביר אותה צד ברמת המפעיל.','charging',.42,0,-.4,-1,'k-charge',[['דרוך והחזר לפנים',[['charging',[-2.2,.05,-.52,0,0,0],H.charging]]]]],
+['rsight','כוונת אחורית','נקודת מכוון אחורית, עם מפצה סטייה ומצב Z. באיפוס מכוונים את החץ למצב Z.','upper',-2.75,1.3,0,0,'k-sights'],
+['bodypin','פין פתיחת גוף','מאפשר פתיחה של הגוף כדי לפרק את המקלע.','bodypin',0,0,.2,1,0],
+['frontpin','פין פירוק קדמי','מאפשר הפרדה של החלק התחתון מהגוף. ההפרדה אסורה ברמת המפעיל.','lower',.05,.02,.45,1,0],
+['lever','ניצרה','בורר מצבי אש. קיימת בשני הצדדים, ולה 3 מצבים.','lever',0,0,-.42,-1,'k-safety',[['נצור',[['lever',H.lever]]],['אוטומט',[['lever',[-1.25,.02,0,0,0,1.571]]]],['בודדת',[['lever',[-1.25,.02,0,0,0,2.53]]]]]],
+['trigger','הדק','','lower',-.42,-.42,0,0,0],
+['grip','ידית אחיזה','','lower',-1.15,-.9,.2,0,0],
+['stock','קת','קת טלסקופית עם כמה מצבים. לא מתקפלת.','stock',-1.2,-.1,.2,0,0,[['פתוחה',[['stock',H.stock]]],['סגורה',[['stock',[-2.55,.7,0,0,0,0]]]]]],
+['stocksel','בורר מצבי קת','מאפשר שינוי באורך הקת.','stock',-.3,-.42,0,0,0]];
+const KP=Object.fromEntries(K.map(k=>[k[0],k]));
+
+const st={mode:'know',k:null,p:0,quiz:null,test:false,asm:false,i:-1,err:0,saf:0,t0:0,sec:0,end:false,chk:[0,0,0,0]};
+const know=()=>st.mode==='know',seq=()=>st.asm?A:D, hot=()=>!know()&&!st.asm&&st.i<0&&!st.chk[3], cur=()=>!know()&&st.i>=0&&seq()[st.i];
+// ---------- 3D ----------
+const P={};let G=null;const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function init3d(){
+ const T=THREE,box=$('stage'),r=new T.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.outputEncoding=T.sRGBEncoding;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.05;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;box.prepend(r.domElement);
+ const L=c=>new T.Color(c).convertSRGBToLinear();const sc=new T.Scene();sc.background=L('#d9d3c6');sc.fog=new T.Fog(L('#d9d3c6'),16,42);const cam=new T.PerspectiveCamera(34,1,.1,120);
+ // studio reflections
+ {const e=new T.Scene();e.background=new T.Color(.32,.31,.29);const lamp=(x,y,z,w,h,d,i)=>{const k=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshBasicMaterial({color:new T.Color(i,i,i)}));k.position.set(x,y,z);e.add(k)};lamp(0,9,0,14,.2,5,7);lamp(-3,4,10,9,3,.2,3.5);lamp(4,4,-10,9,3,.2,3.5);lamp(12,3,0,.2,4,6,2.5);lamp(0,-6,0,30,.2,30,.12);const g=new T.PMREMGenerator(r);sc.environment=g.fromScene(e,.03).texture}
+ sc.add(new T.HemisphereLight('#fff','#8d8570',.15));const l=new T.DirectionalLight('#fff',1.5);l.position.set(3,12,7);l.castShadow=true;l.shadow.mapSize.set(2048,2048);l.shadow.radius=5;l.shadow.bias=-.0006;l.shadow.normalBias=.02;Object.assign(l.shadow.camera,{left:-10,right:10,top:10,bottom:-10});sc.add(l);const l2=new T.DirectionalLight('#fff',.5);l2.position.set(-6,4,-8);sc.add(l2);
+ const mat=new T.Mesh(new T.CircleGeometry(70,48),new T.MeshStandardMaterial({color:L('#7d776b'),roughness:.95,envMapIntensity:.35}));mat.rotation.x=-Math.PI/2;mat.position.y=-2.95;mat.receiveShadow=true;sc.add(mat);
+ const M=(c,m=.2,o=.55)=>()=>new T.MeshStandardMaterial({color:L(c),metalness:m,roughness:o});
+ const tan=M('#8a7a5e',.25,.5),tan2=M('#74664d',.25,.55),blk=M('#2b2d30',.35,.48),pol=M('#26272a',.02,.72),stl=M('#5c6167',.85,.36),brt=M('#b4b9be',.9,.28),org=M('#c39a3a',.8,.35),riv=M('#a8adb2',.9,.3);
+ const add=(g,geo,m,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{const k=new T.Mesh(geo,m());k.position.set(x,y,z);k.rotation.set(rx,ry,rz);k.castShadow=k.receiveShadow=true;g.add(k);return k};
+ const B=(w,h,d)=>new T.BoxGeometry(w,h,d),C=(a,b,h,n=36)=>{const g=new T.CylinderGeometry(b,a,h,n);g.rotateZ(-Math.PI/2);return g};
+ // extruded side profile, centred on z, soft edges
+ const X=(p,d,b=.025,holes=[])=>{const s=new T.Shape(p.map(q=>new T.Vector2(q[0],q[1])));for(const h of holes){const[x0,x1,y0,y1,k=0]=h,o=new T.Path(),R=Math.min((y1-y0)/2,.06);o.moveTo(x0+R,y0);o.lineTo(x1-R,y0);o.quadraticCurveTo(x1,y0,x1+k/4,y0+R);o.lineTo(x1+k-0,y1-R);o.quadraticCurveTo(x1+k,y1,x1+k-R,y1);o.lineTo(x0+k+R,y1);o.quadraticCurveTo(x0+k,y1,x0+k,y1-R);o.lineTo(x0+k/4,y0+R);o.quadraticCurveTo(x0,y0,x0+R,y0);s.holes.push(o)}const g=new T.ExtrudeGeometry(s,{depth:d-2*b,bevelEnabled:b>0,bevelSize:b,bevelThickness:b,bevelOffset:-b,bevelSegments:2,curveSegments:6});g.translate(0,0,-(d-2*b)/2);return g};
+ const Q=(w,h,d,b=.03)=>X([[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]],d,b);
+ const part=(id,par=sc)=>{const g=new T.Group();g.userData.id=id;const p=H[id]||[0,0,0,0,0,0];g.position.set(p[0],p[1],p[2]);g.rotation.set(p[3],p[4],p[5]);par.add(g);P[id]=g;return g};
+ const sub=(k,par)=>{const g=new T.Group();g.userData.k=k;par.add(g);return g};
+ const pose=(id,k,par)=>{const g=part(id,par);g.userData.id=undefined;g.userData.k=k;return g};
+ const zc=(a,h,n=24)=>{const g=new T.CylinderGeometry(a,a,h,n);g.rotateX(Math.PI/2);return g};
+ const rail=(g,x0,x1,y)=>{add(g,Q(x1-x0,.07,.34,.015),blk,(x0+x1)/2,y,0);for(let x=x0+.09;x<x1-.04;x+=.17)add(g,X([[-.05,0],[.05,0],[.05,.06],[-.05,.06]],.38,.012),blk,x,y+.03,0)};
+ const u=part('upper');
+ for(const z of[-.46,.46]){
+  add(u,X([[-3.6,-.3],[4.0,-.3],[4.06,-.08],[3.86,.2],[1.5,.2],[1.32,.4],[1.24,.72],[.8,.72],[.74,.42],[-1.62,.42],[-1.7,.74],[-3.5,.74],[-3.6,.62]],.1,.025,[[1.75,2.35,-.02,.1],[2.55,3.15,-.02,.1],[3.32,3.72,-.02,.1]]),tan,0,0,z);
+  add(u,Q(7.3,.13,.05,.015),tan2,.2,-.2,z+Math.sign(z)*.05);
+  for(let x=-3.3;x<3.9;x+=.72)add(u,zc(.045,.04),riv,x,-.2,z+Math.sign(z)*.085);
+  for(const q of[[-3.3,.62],[-1.95,.62],[1,.6]])add(u,zc(.05,.04),riv,q[0],q[1],z+Math.sign(z)*.05);
+  add(u,Q(1.3,.05,.03,.01),tan2,-2.6,.34,z+Math.sign(z)*.055)}
+ add(u,Q(1.85,.09,.98),tan,-2.62,.76,0);add(u,Q(2.75,.08,.94),tan2,2.6,-.28,0);
+ rail(u,-3.5,-1.75,.83);
+ {const d=sub('dust',u);add(d,Q(1.35,.24,.05,.02),blk,.25,.2,.52);add(d,C(.03,.03,1.35),stl,.25,.33,.53)}
+ {const d=sub('box',u);add(d,X([[-.05,-.28],[1,-.28],[.92,-.6],[.03,-.6]],.62,.03),pol,0,0,0);add(d,Q(.7,.06,.68,.02),blk,.45,-.44,0)}
+ {const d=sub('rsight',u);add(d,Q(.34,.14,.44),blk,-2.75,.95,0);add(d,zc(.1,.62),blk,-2.75,1,0);const cy=(a,h,y,m)=>add(d,new T.CylinderGeometry(a,a,h,24),m,-2.75,y,0);cy(.1,.22,1.13,blk);cy(.115,.05,1.2,stl);cy(.06,.14,1.3,blk);add(d,new T.TorusGeometry(.085,.03,10,24),blk,-2.75,1.44,0,0,Math.PI/2)}
+ const bp=part('bipod');add(bp,Q(.3,.24,.5),blk);add(bp,zc(.09,.6),stl,0,-.06,0);
+ for(const[id,z]of[['legR',1],['legL',-1]]){const g=pose(id,'bipod',bp),cy=(p,a,b,h,y,m)=>add(p,new T.CylinderGeometry(a,b,h,20),m,0,y,0);cy(g,.085,.085,.3,-.12,blk);cy(g,.07,.07,1,-.72,tan);cy(g,.05,.05,1.1,-1.7,stl);const s=sub('leglen',g);cy(s,.095,.095,.16,-1.2,blk);add(s,B(.09,.1,.06),org,.1,-1.2,0);add(g,Q(.24,.1,.2),pol,.03,-2.27,0)}
+ const bc=part('barrelcover');rail(bc,-1.4,.72,.06);
+ for(const z of[-.42,.42])add(bc,X([[-1.4,.02],[.75,.02],[1.4,-.5],[1.4,-.66],[-1.15,-.66],[-1.4,-.4]],.07,.02,[[-1,-.55,-.24,-.12],[-.4,.05,-.24,-.12],[.2,.6,-.24,-.12],[-.9,-.7,-.55,-.34,.12],[-.55,-.35,-.55,-.34,.12],[-.2,0,-.55,-.34,.12],[.15,.35,-.55,-.34,.12],[.5,.7,-.55,-.34,.12]]),tan,0,0,z);
+ add(bc,Q(2.15,.06,.86,.02),tan,-.32,0,0);add(bc,Q(.86,.05,.86,.02),tan,1.06,-.25,0,0,0,-.675);
+ {const d=sub('coverpin',bc);add(d,zc(.06,.3),org,-1.3,-.2,.42);add(d,zc(.085,.06),stl,-1.3,-.2,.58)}
+ const tc=part('topcover');for(const z of[-.43,.43])add(tc,X([[-2.38,-.33],[-1.5,-.33],[-1.38,-.1],[-.12,-.1],[-.02,-.3],[.03,-.3],[.03,.08],[-2.38,.08]],.08,.02),tan,0,0,z);add(tc,Q(2.4,.12,.94),tan,-1.18,.03,0);rail(tc,-2.35,-.02,.12);add(tc,Q(1.5,.1,.5),blk,-1.2,-.08,0);add(tc,Q(.5,.12,.2),stl,-.9,-.16,0);
+ {const d=sub('latch',tc);add(d,Q(.3,.16,.08,.02),blk,-2.2,-.12,-.5);add(d,Q(.3,.16,.08,.02),blk,-2.2,-.12,.5)}
+ const tr=part('tray');add(tr,Q(2,.06,.8,.02),stl,-1.05,0,0);for(const z of[-.2,.1])add(tr,Q(1.3,.05,.08,.01),brt,-1,.05,z);
+ const lo=part('lower');
+ add(lo,X([[.3,.1],[.12,-.1],[-.2,-.16],[-.75,-.2],[-1.75,-.2],[-1.95,-.05],[-2.2,.1]],.72,.04),pol);
+ {const d=sub('grip',lo);add(d,X([[-.78,-.14],[-1.42,-.14],[-1.5,-.3],[-1.72,-1.28],[-1.62,-1.36],[-1.2,-1.36],[-1.12,-1.26],[-.95,-.7],[-.8,-.45]],.36,.08),pol)}
+ {const c=new T.CatmullRomCurve3([[.02,-.12],[-.02,-.42],[-.16,-.6],[-.55,-.64],[-.88,-.56]].map(p=>new T.Vector3(p[0],p[1],0)));add(lo,new T.TubeGeometry(c,40,.04,8),pol)}
+ {const d=sub('trigger',lo);const c=new T.CatmullRomCurve3([[-.42,-.12],[-.4,-.28],[-.44,-.42],[-.36,-.54]].map(p=>new T.Vector3(p[0],p[1],0)));add(d,new T.TubeGeometry(c,24,.045,8),stl)}
+ {const d=sub('frontpin',lo);add(d,zc(.075,.9),org,.05,.02,0)}
+ {const d=pose('lever','lever',lo);for(const z of[-.39,.39]){add(d,zc(.1,.08),stl,0,0,z);add(d,Q(.3,.09,.06,.025),stl,-.2,0,z+Math.sign(z)*.02);add(d,new T.ConeGeometry(.05,.1,12),org,.12,0,z,0,0,-Math.PI/2)}}
+ add(lo,X([[-2.35,.05],[-2.2,.05],[-2.2,1.12],[-2.32,1.12],[-2.44,1],[-2.44,.2]],.9,.03),blk);add(lo,Q(.35,.34,.42),blk,-2.55,.72,0);add(lo,C(.13,.13,1.5),blk,-3.2,.7,0);
+ {const k=pose('stock','stock',lo);add(k,X([[.5,.24],[-1.42,.26],[-1.5,.2],[-1.5,-.98],[-1.28,-1.02],[-1.12,-.5],[-.3,-.36],[.35,-.24],[.5,-.14]],.36,.05,[[-1.1,-.55,-.3,-.14]]),pol);add(k,X([[-1.48,.28],[-1.58,.24],[-1.58,-1],[-1.48,-1.04]],.42,.03),blk);const d=sub('stocksel',k);add(d,Q(.42,.12,.2),stl,-.3,-.42,0)}
+ const pn=part('bodypin');add(pn,zc(.1,.24),org);add(pn,zc(.06,.3),stl,0,0,0);
+ const ch=part('charging');add(ch,Q(1,.13,.06,.02),blk);add(ch,X([[-.12,-.09],[.1,-.09],[.14,.09],[-.08,.09]],.42,.03),blk,.42,0,-.2);
+ const ba=part('barrel');add(ba,C(.21,.21,.55),stl,.1);for(let i=0;i<8;i++){const a=i*Math.PI/4;add(ba,B(.22,.06,.06),stl,-.1,Math.cos(a)*.2,Math.sin(a)*.2,-a)}add(ba,C(.18,.12,2.2),blk,1.45);add(ba,C(.12,.105,2.4),blk,3.7);
+ add(ba,C(.17,.17,.42),blk,3.3);add(ba,Q(.34,.42,.2),blk,3.3,-.22,0);add(ba,C(.17,.17,.75,8),stl,3.15,-.42,0);add(ba,C(.07,.07,.9),brt,2.4,-.42,0);
+ {const d=sub('fsight',ba);add(d,Q(.22,.55,.16),blk,3.3,.38,0);add(d,zc(.1,.44),blk,3.3,.55,0);for(const z of[-.1,.1])add(d,X([[-.06,0],[.06,0],[.04,.34],[-.04,.34]],.05,.015),blk,3.3,.62,z);add(d,new T.CylinderGeometry(.018,.018,.28,10),brt,3.3,.76,0)}
+ {const d=sub('muzzle',ba);add(d,C(.15,.15,.16,6),stl,4.62);add(d,C(.12,.12,.28),stl,4.8);for(let i=0;i<3;i++){const a=i*Math.PI*2/3;add(d,B(.42,.07,.12),stl,5.1,Math.cos(a)*.085,Math.sin(a)*.085,-a)}}
+ const hd=part('handle',ba);add(hd,Q(.2,.7,.16),blk,0,.36,0);add(hd,C(.1,.1,1.25),pol,.62,.66,0);for(let x=.1;x<1.2;x+=.1)add(hd,C(.115,.115,.045),pol,x,.66,0);add(hd,C(.13,.13,.06),blk,1.26,.66,0);{const d=sub('hbtn',hd);add(d,zc(.09,.24),org,0,.42,0)}
+ const su=part('suppressor',ba);add(su,C(.26,.26,1.5),tan,.2);add(su,C(.28,.28,.34,14),blk,-.75);add(su,C(.23,.26,.08),blk,-.95);add(su,C(.26,.2,.06),blk,.97);add(su,C(.265,.265,.05),blk,-.5);{const h=add(su,C(.08,.08,.02),blk,1.005);h.material.color.set(0)}
+ const rg=part('regulator',ba);add(rg,C(.13,.13,.3),brt,-.05);add(rg,Q(.24,.34,.34,.04),stl,.22,0,0);add(rg,C(.075,.075,.02),blk,.35);add(rg,C(.05,.05,.7),stl,-.4);
+ const gp=part('gaspin',ba);add(gp,Q(.2,.1,.1,.02),org,.1,0,.12);
+ const ca=part('carrier');for(const y of[.18,-.18])add(ca,Q(1.25,.1,.4,.02),blk,.75,y,0);add(ca,C(.27,.27,1.75),stl,-.75);add(ca,C(.3,.3,.1),stl,.1);add(ca,C(.3,.3,.1),stl,-1.6);add(ca,C(.3,.3,.3),stl,1.5);for(let i=0;i<10;i++){const a=i*Math.PI/5;add(ca,B(1.5,.04,.06),blk,-.8,Math.cos(a)*.27,Math.sin(a)*.27,-a)}
+ const W=[],HM=new T.Matrix4().makeTranslation(HAND[0],HAND[1],HAND[2]),wrap=()=>{const w=new T.Group();w.matrixAutoUpdate=false;ca.add(w);W.push(w);return w};
+ const sp=part('spring',wrap());{const pts=[];for(let i=0;i<=420;i++){const a=i*.42;pts.push(new T.Vector3(-1.2+i/420*2.3,Math.cos(a)*.085,Math.sin(a)*.085))}add(sp,new T.TubeGeometry(new T.CatmullRomCurve3(pts),900,.018,5),brt);add(sp,C(.15,.15,.14),stl,-1.27);add(sp,B(.14,.26,.12),stl,-1.27,.16,0)}
+ const ro=part('rod',wrap());add(ro,C(.14,.13,2.1),stl,0);add(ro,C(.07,.05,.45),brt,1.25);add(ro,B(.22,.24,.16),stl,-.75,.17,0);
+ const rl=part('roller',wrap());add(rl,new T.CylinderGeometry(.12,.12,.2,20),brt,0,.16,0);add(rl,new T.CylinderGeometry(.06,.06,.4,16),brt,0,-.1,0);
+ const bo=part('bolt',wrap());add(bo,C(.14,.14,1.5),brt,-.2);add(bo,C(.19,.17,.4),brt,.7);add(bo,C(.18,.18,.2),stl,-1);add(bo,C(.17,.17,.12),stl,-.1);for(let i=0;i<4;i++){const a=i*Math.PI/2+.4;add(bo,B(.14,.09,.09),brt,.92,Math.cos(a)*.17,Math.sin(a)*.17,-a)}
+ sc.traverse(o=>{if(o.isMesh&&o!==mat&&!o.userData.fix)o.userData.c=o.material.color.getHex()});
+ const v=VIEW.gun,tg=new T.Vector3(...v),o={t:new T.Vector3(v[0],v[1],v[2]),th:0,ph:1,d:14};
+ const sph=k=>{const w=Array.isArray(k)?k:VIEW[k],d=[w[3]-w[0],w[4]-w[1],w[5]-w[2]],R=Math.hypot(...d);return{t:new T.Vector3(w[0],w[1],w[2]),th:Math.atan2(d[0],d[2]),ph:Math.acos(d[1]/R),d:R}};
+ let goal=sph('gun');Object.assign(o,{th:goal.th,ph:goal.ph,d:goal.d*1.0});
+ const view=k=>{goal=sph(k);while(goal.th-o.th>Math.PI)goal.th-=2*Math.PI;while(goal.th-o.th<-Math.PI)goal.th+=2*Math.PI};
+ const size=()=>{const w=box.clientWidth,h=box.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
+ const ro2=new ResizeObserver(size);ro2.observe(box);size();
+ let q=[];const setP=(id,p)=>{const g=P[id];g.position.set(p[0],p[1],p[2]);g.rotation.set(p[3],p[4],p[5])};
+ const flush=()=>{for(const m of q)setP(m.id,m.to);q=[]};
+ const play=mv=>{flush();for(const[id,...ps]of mv)for(const to of ps)q.push({id,to,t:0})};
+ const isId=(ob,id)=>{for(let n=ob;n;n=n.parent)if(n.userData.id)return n.userData.id===id;};
+ const keyOf=ob=>{for(let n=ob;n;n=n.parent){if(n.userData.k)return n.userData.k;if(n.userData.id)return KP[n.userData.id]?n.userData.id:null}},isK=(ob,k)=>keyOf(ob)===k;
+ const paint=()=>{const kk=know()&&(st.quiz?st.quiz.ans:st.k),c=cur(),nx=!st.end&&!st.test&&c&&c[1],h=hot(),see=c&&(c[1]==='carrier'&&c[4]==='rear');
+  sc.traverse(ob=>{if(!ob.isMesh||ob===mat||ob.userData.fix)return;const m=ob.material,hotp=h&&(isId(ob,'suppressor')||isId(ob,'barrel'));m.color.setHex(hotp?0xd4141b:ob.userData.c);ob.userData.glow=hotp?1:nx&&isId(ob,nx)?2:kk&&isK(ob,kk)?2:0;if(!ob.userData.glow)m.emissive.setHex(0);const far=c&&c[4]==='hand'&&['upper','lower','topcover','tray','bipod','barrelcover','bodypin','charging'].some(x=>isId(ob,x)),gh=far||see&&isId(ob,'upper');m.transparent=!!gh;m.opacity=far?.12:gh?.35:1;m.depthWrite=!gh;ob.castShadow=!far})};
+ const pn2=K.map(k=>{const e=document.createElement('i');e.className='pin';box.append(e);return e}),lab=document.createElement('div');lab.id='lab';lab.hidden=true;box.append(lab);const av=new T.Vector3(),scr=[];
+ const anchor=k=>P[k[3]].localToWorld(av.set(k[4],k[5],k[6]));
+ const pins=()=>{const on=know(),w=box.clientWidth,h=box.clientHeight;lab.hidden=true;K.forEach((k,i)=>{const e=pn2[i],sel=k[0]===st.k;e.hidden=!on||!!st.quiz;if(!on||st.quiz)return;const a=anchor(k),front=!k[7]||(cam.position.z-a.z)*k[7]>0;a.project(cam);const x=(a.x+1)/2*w,y=(1-a.y)/2*h;scr[i]=[x,y,front];e.style.transform=`translate(${x}px,${y}px)`;e.className='pin'+(front?'':' off')+(sel?' on':'');
+  if(sel){lab.hidden=false;if(lab.textContent!==k[1])lab.textContent=k[1];const lw=lab.offsetWidth;lab.style.transform=`translate(${Math.min(w-lw-6,Math.max(6,x-lw/2))}px,${Math.max(6,y-46)}px)`}})};
+ let last=0;const loop=t=>{requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000||0);last=t;
+  if(q.length){const m=q[0],g=P[m.id];if(!m.f)m.f=[g.position.x,g.position.y,g.position.z,g.rotation.x,g.rotation.y,g.rotation.z];m.t=RM?1:Math.min(1,m.t+dt/.5);const e=m.t*m.t*(3-2*m.t);setP(m.id,m.to.map((x,i)=>m.f[i]+(x-m.f[i])*e));if(m.t>=1)q.shift()}
+  ca.updateMatrix();for(const w of W){if(Math.abs(w.children[0].position.z)>.01)w.matrix.copy(ca.matrix).invert().multiply(HM);else w.matrix.identity();w.matrixWorldNeedsUpdate=true}
+  if(goal){const k=RM?1:1-Math.exp(-dt*4);o.t.lerp(goal.t,k);const zoom=Math.max(1,1.5/cam.aspect);o.th+=(goal.th-o.th)*k;o.ph+=(goal.ph-o.ph)*k;o.d+=(goal.d*zoom-o.d)*k}
+  cam.position.set(o.t.x+o.d*Math.sin(o.ph)*Math.sin(o.th),o.t.y+o.d*Math.cos(o.ph),o.t.z+o.d*Math.sin(o.ph)*Math.cos(o.th));cam.lookAt(o.t);
+  const b=RM?.5:.5+.5*Math.sin(t/260);sc.traverse(ob=>{const g=ob.userData.glow;if(g)ob.material.emissive.setRGB(g===1?.3+.35*b:.12+.6*b,.02,.02)});pins();r.render(sc,cam)};
+ requestAnimationFrame(loop);
+ const el=r.domElement,pt=new Map();let mv=0,pd=0;
+ el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.clientX,e.clientY]);if(pt.size===1)mv=0;pd=0});
+ el.addEventListener('pointermove',e=>{const a=pt.get(e.pointerId);if(!a)return;const dx=e.clientX-a[0],dy=e.clientY-a[1];a[0]=e.clientX;a[1]=e.clientY;mv+=Math.abs(dx)+Math.abs(dy);if(mv<8)return;goal=null;
+  if(pt.size===2){const[p,s]=[...pt.values()],d=Math.hypot(p[0]-s[0],p[1]-s[1]);if(pd)o.d=Math.min(30,Math.max(4,o.d*pd/d));pd=d}else{o.th-=dx*.008;o.ph=Math.min(1.55,Math.max(.15,o.ph-dy*.008))}});
+ const ray=new T.Raycaster();
+ const pick=(x,y)=>{const b=el.getBoundingClientRect();ray.setFromCamera({x:(x-b.left)/b.width*2-1,y:-(y-b.top)/b.height*2+1},cam);for(const k of ray.intersectObjects(Object.values(P),true)){let n=k.object;if(k.object.material.opacity<1)continue;while(n&&!n.userData.id)n=n.parent;if(n)return n.userData.id}return null};
+ el.addEventListener('pointerup',e=>{const one=pt.size===1;pt.delete(e.pointerId);pd=0;if(!one||mv>=8)return;
+  const x=e.clientX,y=e.clientY;
+  if(know()){if(st.quiz)return;const b=el.getBoundingClientRect();let bi=-1,bd=24;scr.forEach((s,i)=>{const d=Math.hypot(s[0]-x+b.left,s[1]-y+b.top)+(s[2]?0:14);if(d<bd){bd=d;bi=i}});
+   if(bi<0){ray.setFromCamera({x:(x-b.left)/b.width*2-1,y:-(y-b.top)/b.height*2+1},cam);const hit=ray.intersectObjects(Object.values(P),true)[0],kk=hit&&keyOf(hit.object);bi=K.findIndex(k=>k[0]===kk)}
+   if(bi>=0)pickK(K[bi][0]);return}
+  const want=cur()&&cur()[1],ring=[[0,0],[10,0],[-10,0],[0,10],[0,-10],[16,16],[-16,16],[16,-16],[-16,-16]].map(a=>pick(x+a[0],y+a[1]));
+  const id=ring.includes(want)?want:ring[0]||ring.find(Boolean);if(id)tap(id)});
+ el.addEventListener('pointercancel',e=>pt.delete(e.pointerId));
+ el.addEventListener('wheel',e=>{e.preventDefault();goal=null;o.d=Math.min(30,Math.max(4,o.d*(1+e.deltaY*.001)))},{passive:false});
+ G={focus:k=>{sc.updateMatrixWorld(true);const a=anchor(KP[k]).clone(),s=KP[k][7]||(cam.position.z<0&&!st.quiz?-1:1);view([a.x*.82,a.y*.7,0,a.x*.82+1.2*Math.sign(a.x),a.y*.7+2.2,8.6*s])},screen:id=>{const b=new T.Box3().setFromObject(P[id].children[0]).getCenter(new T.Vector3()).project(cam),q=el.getBoundingClientRect();return[q.left+(b.x+1)/2*q.width,q.top+(1-b.y)/2*q.height]},play,view,paint,flush,reset:()=>{q=[];const f=a=>a.forEach(s=>s[3].forEach(m=>setP(m[0],m[m.length-1])));for(const k in H)setP(k,H[k]);if(know())return;if(st.asm)f(D);f(seq().slice(0,Math.max(0,st.i)))}};
+}
+try{init3d()}catch(e){console.error(e);$('nogl').hidden=false;$('home').hidden=$('hint').hidden=true}
+// ---------- game ----------
+const say=(t,c='')=>{$('msg').textContent=t;$('msg').className=c};
+const clock=()=>{const s=Math.round(st.sec+(st.t0?(Date.now()-st.t0)/1000:0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function chips(c){
+ const pool=['barrelcover','handle','barrel','bodypin','lower','topcover','tray','carrier','spring','roller','rod','bolt','gaspin','regulator'].filter(x=>x!==c[1]);
+ const o=[c[1]];if(c[1]==='carrier'&&c[4]==='rear'&&!st.asm)o.push('charging');if(c[1]==='bolt'&&!st.asm)o.push('bolthead');if(c[1]==='lower'&&!st.asm)o.push('split');
+ for(let k=0;o.length<4;k++){const x=pool[(st.i*5+k*3+1)%pool.length];if(!o.includes(x))o.push(x)}
+ o.sort((a,b)=>(a.charCodeAt(1)*7+a.length*3+st.i*5)%11-(b.charCodeAt(1)*7+b.length*3+st.i*5)%11);
+ $('chips').replaceChildren(...o.map(id=>{const b=document.createElement('button');b.textContent=N[id];if(!st.test&&id===c[1])b.className='next';b.onclick=()=>tap(id);return b}))}
+// ---------- know ----------
+function drawK(){
+ const k=st.k&&KP[st.k],q=st.quiz;$('tag').textContent=q?'בוחן זיהוי':'הכרה';
+ $('pos2').replaceChildren();$('kopt').hidden=!q;$('kopt').replaceChildren();$('kimg').hidden=true;$('klist').hidden=!!q;$('kprev').hidden=$('knext').hidden=!!q&&!q.end&&!q.pick||!!q&&q.end;$('kprev').hidden=$('kprev').hidden||!!q;
+ $('kquiz').textContent=q?'סיום הבוחן':'בחן אותי';$('knext').textContent=q&&q.n===10?'לתוצאה':'הבא';
+ if(q){
+  $('kgrp').textContent=q.end?'תוצאה':'שאלה '+q.n+' מתוך 10';$('kcnt').textContent=q.end?'':'נכונות: '+q.ok;
+  if(q.end){$('kttl').textContent=q.ok+' מתוך 10';$('ktxt').textContent=q.miss.length?'לחזור על: '+q.miss.map(x=>KP[x][1]).join(', ')+'.':'זיהית את כל החלקים.'}
+  else{$('kttl').textContent='איזה חלק מהבהב?';$('ktxt').textContent=q.pick?(q.pick===q.ans?'נכון. ':'לא. זה '+KP[q.ans][1]+'. ')+KP[q.ans][2]:'בחר את השם הנכון.';
+   $('kopt').replaceChildren(...q.opts.map(o=>{const b=document.createElement('button');b.textContent=KP[o][1];b.disabled=!!q.pick;if(q.pick&&o===q.ans)b.className='ok';else if(o===q.pick)b.className='bad';b.onclick=()=>{q.pick=o;if(o===q.ans)q.ok++;else q.miss.push(q.ans);drawK()};return b}))}
+ }else{
+  $('kgrp').textContent='הכרת הנשק';$('kcnt').textContent=k?K.indexOf(k)+1+' מתוך '+K.length:K.length+' חלקים';
+  $('kttl').textContent=k?k[1]:'חלקי המקלע';$('ktxt').textContent=k?k[2]||'במצגת לא מופיע תיאור לחלק הזה.':'לחץ על נקודה בדגם או בחר חלק מהרשימה.';
+  if(k&&k[9])$('pos2').replaceChildren(...k[9].map((p,i)=>{const b=document.createElement('button');b.textContent=p[0];if(k[9].length>1)b.setAttribute('aria-pressed',st.p===i);b.onclick=()=>{st.p=i;G&&G.play(p[1]);drawK()};return b}));
+  if(k&&k[8]){$('kimg').hidden=false;const im=$('kimg').firstChild;im.src='img/'+k[8]+'.jpg';im.alt='איור מהמצגת: '+k[1]}
+  $('klist').replaceChildren(...K.map(x=>{const b=document.createElement('button');b.textContent=x[1];b.setAttribute('aria-pressed',x[0]===st.k);b.onclick=()=>{pickK(x[0]);if(innerWidth<861)$('stage').scrollIntoView({block:'start'})};return b}));
+ }
+ G&&G.paint();save()}
+function pickK(id){st.k=id;st.p=0;G&&(G.reset(),id==='muzzle'&&G.play([['suppressor',[7.4,0,0,0,0,0]]]),G.focus(id));drawK()}
+function nextQ(){const q=st.quiz;if(q.n===10){q.end=true;q.ans=null;G&&(G.reset(),G.view('gun'));return drawK()}
+ q.n++;q.pick=null;q.ans=q.pool.pop();const o=K.map(k=>k[0]).filter(x=>x!==q.ans).sort(()=>Math.random()-.5).slice(0,3);o.splice(Math.floor(Math.random()*4),0,q.ans);q.opts=o;
+ G&&(G.reset(),q.ans==='muzzle'&&G.play([['suppressor',[7.4,0,0,0,0,0]]]),G.focus(q.ans));drawK()}
+$('kprev').onclick=()=>pickK(K[((st.k?K.indexOf(KP[st.k]):0)+K.length-1)%K.length][0]);
+$('knext').onclick=()=>st.quiz?nextQ():pickK(K[((st.k?K.indexOf(KP[st.k]):-1)+1)%K.length][0]);
+$('kquiz').onclick=()=>{if(st.quiz){st.quiz=null;st.k=null;G&&(G.reset(),G.view('gun'));drawK()}else{st.k=null;st.quiz={n:0,ok:0,miss:[],pool:K.map(k=>k[0]).sort(()=>Math.random()-.5).slice(0,10)};nextQ()}};
+const enterK=()=>{Object.assign(st,{mode:'know',test:false,k:null,quiz:null,i:-1,asm:false,end:false});G&&(G.reset(),G.view('gun'));draw()};
+function draw(){
+ $('m-know').setAttribute('aria-pressed',know());$('know').hidden=!know();$('prac').hidden=know();
+ if(know()){$('m-learn').setAttribute('aria-pressed',false);$('m-test').setAttribute('aria-pressed',false);return drawK()}
+ const s=seq(),c=cur(),n=s.length;
+ $('m-learn').setAttribute('aria-pressed',!st.test);$('m-test').setAttribute('aria-pressed',st.test);
+ $('tag').textContent=st.asm?'הרכבה':'פירוק';$('jump').textContent=st.asm?'חזור לפירוק':'דלג להרכבה';
+ $('back').disabled=st.test||(st.asm?st.i<=0:st.i<0);$('back').style.opacity=$('back').disabled?.4:1;
+ $('bar').firstChild.style.width=(st.end?100:Math.max(0,st.i)/n*100)+'%';
+ $('grp').textContent=st.end?'סיום':st.i<0?'לפני הפירוק':'צעד '+(st.i+1)+' מתוך '+n;$('cnt').textContent=st.test?'טעויות: '+st.err:'';
+ $('chk').hidden=!(st.i<0&&!st.end);$('chips').hidden=st.i<0&&!st.end;$('warn').hidden=$('src').hidden=$('det').hidden=true;$('det').open=false;
+ if(st.end){
+  $('ttl').textContent=st.asm?'ההרכבה הושלמה':'הפירוק הושלם';
+  $('txt').textContent=(st.asm?'לפני החזרה לשימוש, מדריך מוסמך בודק את תקינות הנשק.':'החלקים מונחים לפי סדר הפירוק על משטח נקי, בנפרד מחלקי נשק אחרים.')+(st.test?' זמן: '+clock()+'. טעויות: '+st.err+', מהן טעויות בטיחות: '+st.saf+'.':'');
+  const b=document.createElement('button');b.className='main';b.textContent=st.asm?'פירוק מחדש':'המשך להרכבה';b.style.gridColumn='1/-1';b.onclick=()=>start(!st.asm);$('chips').replaceChildren(b);
+ }else if(st.i<0){
+  $('ttl').textContent='בדיקת בטיחות';$('txt').textContent=hot()?'הנשק ירה עכשיו. האדום חם: לא נוגעים.':'הנשק צונן. השלם את הבדיקות והתחל.';
+  $('chk').replaceChildren(...CHK.map((t,k)=>{const l=document.createElement('label'),x=document.createElement('input');x.type='checkbox';x.id='c'+k;x.checked=!!st.chk[k];x.onchange=()=>{st.chk[k]=+x.checked;if(k===3){$('txt').textContent=hot()?'הנשק ירה עכשיו. האדום חם: לא נוגעים.':'הנשק צונן. השלם את הבדיקות והתחל.';G&&G.paint()}save()};l.append(x,t);return l}),(()=>{const b=document.createElement('button');b.className='main';b.textContent='התחל פירוק';b.onclick=go;return b})());
+ }else{
+  $('ttl').textContent=c[0];$('txt').textContent=st.test?'מה הפעולה הבאה? בחר את החלק.':c[2];
+  if(c[6]&&!st.test){$('warn').hidden=false;$('warn').textContent=c[6]}
+  $('src').hidden=!(st.asm&&!c[5]);
+  if(c[5]&&!st.test){$('det').hidden=false;$('slide').src='img/'+c[5]+'.jpg';$('slide').alt='השקף מהמצגת: '+c[0]}
+  if(st.test)$('ttl').textContent='צעד '+(st.i+1);
+  chips(c);
+ }
+ G&&(G.paint(),G.view(st.end?'gun':c?c[4]:'gun'));save()}
+function go(){if(st.chk.every(Boolean)){st.i=0;say(st.test?'המבחן התחיל.':'לחץ על החלק המהבהב, בדגם או בכפתורים.');draw()}
+ else{st.err++;st.saf++;$('cnt').textContent=st.test?'טעויות: '+st.err:'';say('לא מתחילים. חסר: '+CHK.filter((x,k)=>!st.chk[k]).join(', ')+'.','bad')}}
+function tap(id){
+ if(st.end)return;
+ if(st.i<0){if(hot()&&['suppressor','barrel','handle','regulator','gaspin'].includes(id)){st.err++;st.saf++;if(st.test)$('cnt').textContent='טעויות: '+st.err;say('כוויה! '+N[id]+' חם אחרי ירי. מחכים לצינון ולובשים כפפות עמידות לחום.','bad')}else say('קודם משלימים את בדיקת הבטיחות.','bad');return}
+ const c=cur();if(id==='suppressor'&&c[1]==='barrel')id='barrel';
+ if(id==='carrier'&&c[1]==='bolt')id='bolt';
+ if(id===c[1]){G&&G.play(c[3]);st.i++;if(st.i>=seq().length){st.end=true;st.sec+=st.t0?(Date.now()-st.t0)/1000:0;st.t0=0;say('כל הכבוד. כל הצעדים בסדר הנכון.','ok')}else say('נכון: '+c[2],'ok');draw();return}
+ if(id==='upper'||id==='bipod'){say('זה '+N[id]+'. הוא לא מתפרק בשלב הזה.');return}
+ st.err++;if(TRAP[id])st.saf++;$('cnt').textContent=st.test?'טעויות: '+st.err:'';
+ say(TRAP[id]||'לא '+N[id]+' עכשיו.'+(st.test?' נסה שוב.':' הצעד הנכון: '+N[c[1]]+'.'),'bad')}
+function start(asm){Object.assign(st,{asm,i:asm?0:-1,err:0,saf:0,sec:0,t0:Date.now(),end:false,chk:[0,0,0,0]});G&&G.reset();say(asm?'מתחילים מהבריח, החלק האחרון שיצא מהמכלול.':'סמן את ארבע הבדיקות לפני שנוגעים בנשק.');draw()}
+$('back').onclick=()=>{if(st.end)st.end=false;st.i--;G&&G.reset();say('חזרת צעד אחד.');draw()};
+$('again').onclick=()=>start(st.asm);$('jump').onclick=()=>start(!st.asm);$('home').onclick=()=>know()&&st.quiz&&st.quiz.ans?G.focus(st.quiz.ans):G.view(st.end||!cur()?'gun':cur()[4]);
+$('m-know').onclick=enterK;$('m-learn').onclick=()=>{st.mode='prac';st.quiz=null;st.test=false;start(false)};$('m-test').onclick=()=>{st.mode='prac';st.quiz=null;st.test=true;start(false)};
+const hotm=window.claude&&window.claude.hot;function save(){hotm&&hotm.snapshot&&hotm.snapshot(()=>({...st}))}
+const boot=d=>{if(d&&typeof d.i==='number'){Object.assign(st,{mode:'prac'},d);G&&G.reset();say('ממשיכים מאותו מקום.');draw();const f=know()&&(st.quiz?st.quiz.ans:st.k);G&&f&&G.focus(f)}else enterK()};
+hotm&&hotm.ready?hotm.ready(boot):boot(hotm&&hotm.data);
+window.__sig={st,D,A,tap,G,pickK,K};
+}</script></body></html>
